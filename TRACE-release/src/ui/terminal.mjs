@@ -265,8 +265,10 @@ function tutorialPrompt(ui) {
     verify: "选中表述，将证物拖入空槽。使用键盘时，聚焦证物后按 1、2 或 3。本次演示无需提交。",
   };
   return ui.tutorial ? el("aside", { class: "tutorial coach-tip", "data-step": ui.tutorial, role: "status" },
-    el("span", {}, lines[ui.tutorial]),
-    ui.tutorial === "verify" ? button("明白", ui.finishTutorial, { class: "small-button ui-button" }) : null) : null;
+    el("span", {}, ui.tutorialCopy?.[ui.tutorial] ?? lines[ui.tutorial]),
+    ["verify", "helpers"].includes(ui.tutorial) ? button("明白", ui.finishTutorial, {
+      class: "small-button ui-button", "data-focus": "tutorial-confirm",
+    }) : null) : null;
 }
 
 function modeMetrics(side) {

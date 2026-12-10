@@ -5,7 +5,7 @@ export const manualSlots = ["1", "2", "3"];
 const slotIds = ["auto", ...manualSlots];
 const phases = ["investigation", "check-passed", "check-story", "summary", "case-closure",
   "prologue", "epilogue", "stage-end", "complete"];
-const tutorialSteps = ["open", "phrase", "switch", "verify"];
+const tutorialSteps = ["open", "phrase", "switch", "verify", "helpers"];
 
 function storedStoryNode(data, entry) {
   if (!["before", "after"].includes(entry?.part)) return null;

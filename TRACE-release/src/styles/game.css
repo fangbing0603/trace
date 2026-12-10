@@ -176,8 +176,8 @@ button.statement:hover, button.statement[aria-pressed="true"] { background: var(
   margin: clamp(8px, 1.25vh, 12px) clamp(8px, 1.25vw, 18px) 6px;
   pointer-events: none;
 }
-.tutorial[data-step="verify"] { bottom: 13%; right: var(--gutter); width: min(38%, 33rem); }
-.tutorial[data-step="verify"] button { margin-top: .5rem; display: block; }
+.tutorial:is([data-step="verify"], [data-step="helpers"]) { bottom: 13%; right: var(--gutter); width: min(38%, 33rem); }
+.tutorial:is([data-step="verify"], [data-step="helpers"]) button { margin-top: .5rem; display: block; }
 @media (max-height: 700px) {
   .terminal { padding-block: 12px 18px; gap: 12px; }
   .panel-title { padding-top: .6rem; }

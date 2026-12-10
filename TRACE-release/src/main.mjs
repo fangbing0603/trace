@@ -1,5 +1,5 @@
 import { loadPack } from "./config.mjs";
-import { boardState, canSubmitVerification, caseVerified, createGame, currentChapter, storyLines } from "./game.mjs";
+import { boardState, canSubmitVerification, caseVerified, createGame, currentCase, currentChapter, storyLines } from "./game.mjs";
 import { createSaves, manualSlots } from "./saves.mjs";
 import { observeBoard } from "./ui/board.mjs";
 import { caseComplete, cinematicScene, stopCinematic, storyRecord, titleScene } from "./ui/cinematic.mjs";
@@ -313,7 +313,13 @@ function startApp(data) {
       render(menuOpen ? "trace-hint" : "trace");
     },
     finishTutorial() {
-      if (busy) return;
+      if (busy || !game) return;
+      if (tutorial === "verify" && currentCase(data, game.state)?.tutorial?.helpers) {
+        tutorial = "helpers";
+        autosave();
+        render("tutorial-confirm");
+        return;
+      }
       tutorialDone = true;
       safeStorage.set(tutorialKey, "done");
       autosave();
@@ -434,7 +440,8 @@ function startApp(data) {
     }
     else if (["investigation", "check-passed", "case-closure"].includes(phase)) screen = terminal(data, state, {
       ...actions, menuOpen, loading: busy === "database", verifying: busy === "result", failedResult, toast,
-      tutorial: tutorialDone ? null : tutorial, newNodes, newEdges, motion: reduced,
+      tutorial: tutorialDone ? null : tutorial, tutorialCopy: currentCase(data, state)?.tutorial,
+      newNodes, newEdges, motion: reduced,
       readingSize: preferences.size,
     }, phase === "investigation" && lastPhase === phase && game === lastGame &&
       root.firstElementChild?.dataset.view !== "passed" ? root.firstElementChild : null);
