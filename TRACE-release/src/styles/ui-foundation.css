@@ -1,0 +1,204 @@
+/* Approved art primitives for the game and the standalone preview. */
+:is([data-ui-preview], [data-ui-game]) {
+  --ui-ink: #092434;
+  --ui-title: #0c2b3d;
+  --ui-night: #15374b;
+  --ui-steel: #537289;
+  --ui-steel-light: #819baa;
+  --ui-fog: #bfd0d8;
+  --ui-fog-bright: #dbe5e9;
+  --ui-paper: #f8f8f3;
+  --ui-cream: #f0e4c8;
+  --ui-amber: #d9b472;
+  --ui-amber-deep: #a68244;
+  --ui-card-line: #a3b6c1;
+  --ui-white-ink: #f1f6f7;
+  --ui-subtle: #405968;
+  --ui-success: #386651;
+  --ui-error: #8b302d;
+  --ui-frame-outer: 3px;
+  --ui-frame-lining: 4px;
+  --ui-seam: 1px;
+  --ui-font: "Trace Pixel", "Microsoft YaHei", sans-serif;
+  --ui-reading: "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+  --ui-window-drop: 3px 4px 0 #25465636;
+  --ui-speed: 100ms;
+  --ui-tip: clamp(13px, 1.55vw, 21px);
+}
+
+:is([data-ui-preview], [data-ui-game], .terminal:is([data-view="investigation"], [data-view="verification"], [data-view="passed"])) {
+  & :is(.navigator, .trace-header) {
+    position: relative;
+    isolation: isolate;
+    padding-inline-start: 5px;
+    color: var(--ui-white-ink);
+    filter: drop-shadow(2px 3px 0 #25465636);
+  }
+
+  & :is(.navigator, .trace-header)::before,
+  & :is(.navigator, .trace-header)::after {
+    content: "";
+    position: absolute;
+    clip-path: polygon(0 0, calc(100% - var(--ui-tip)) 0, 100% 50%, calc(100% - var(--ui-tip)) 100%, 0 100%);
+    pointer-events: none;
+  }
+
+  & :is(.navigator, .trace-header)::before { z-index: -2; inset: 3px 0; background: var(--ui-ink); }
+  & :is(.navigator, .trace-header)::after { z-index: -1; inset: 5px 3px; background: var(--ui-steel); }
+  & :is(.nav-identity, .trace-anchor, .navigation-message, .trace-message) {
+    margin-block: 8px;
+    background: var(--ui-title);
+  }
+
+  & :is(.nav-identity, .trace-anchor) { border-inline-end: 1px solid var(--ui-steel); }
+  & :is(.navigation-message, .trace-message) {
+    margin-inline-end: calc(-1 * var(--ui-tip));
+    padding-inline: 10px calc(var(--ui-tip) + 5px);
+    clip-path: polygon(0 0, calc(100% - var(--ui-tip)) 0, 100% 50%, calc(100% - var(--ui-tip)) 100%, 0 100%);
+  }
+
+  & :is(.chevrons button, .trace-tab) {
+    position: relative;
+    margin-block: 6px;
+    border: 0;
+    background: #314e66;
+    color: var(--ui-white-ink);
+    box-shadow: inset 0 1px var(--ui-steel-light), inset 0 -1px var(--ui-ink);
+    clip-path: polygon(0 0, calc(100% - var(--ui-tip)) 0, 100% 50%, calc(100% - var(--ui-tip)) 100%, 0 100%, var(--ui-tip) 50%);
+    font: var(--ui-tab-size, 22px)/1 var(--ui-font);
+  }
+
+  & :is(.chevrons button + button, .trace-tab + .trace-tab) { margin-inline-start: calc(-1 * var(--ui-tip)); }
+
+  & :is(.chevrons button, .trace-tab)[aria-pressed="true"] {
+    z-index: 1;
+    margin-block: 0;
+    background: var(--ui-cream);
+    color: var(--ui-ink);
+    box-shadow: inset 0 2px var(--ui-paper), inset 0 -3px var(--ui-amber-deep);
+  }
+
+  & :is(.chevrons button, .trace-tab)[aria-pressed="false"]:hover { background: var(--ui-steel); }
+  & :is(.chevrons button, .trace-tab):active { box-shadow: inset 0 2px var(--ui-amber-deep); }
+  & :is(.chevrons button, .trace-tab):focus-visible { text-decoration: underline 2px; text-underline-offset: 5px; }
+
+  & :is(.window, .report, .case-side > .board, .database) {
+    border: var(--ui-frame-outer) solid var(--ui-ink);
+    padding: var(--ui-frame-lining);
+    background: var(--ui-steel);
+    box-shadow: var(--ui-window-drop);
+  }
+
+  & :is(.titlebar, .report > .panel-title, .board > .panel-title, .database-tools) {
+    background: var(--ui-title);
+    color: var(--ui-white-ink);
+    border-bottom: var(--ui-seam) solid var(--ui-steel-light);
+  }
+
+  & :is(.titlebar h3, .report > .panel-title, .board > .panel-title, .database-name) { font: 20px/1 var(--ui-font); }
+
+  & .window-mark,
+  & :is(.report > .panel-title, .board > .panel-title, .database-name)::before {
+    width: 5px;
+    height: 5px;
+    background: var(--ui-amber);
+    box-shadow: 7px 0 var(--ui-steel-light);
+  }
+
+  & .window-furniture,
+  & :is(.report > .panel-title, .board > .panel-title, .database-name)::after {
+    width: 4px;
+    height: 4px;
+    background: var(--ui-fog-bright);
+    box-shadow: 8px 0 var(--ui-steel-light);
+  }
+
+  & :is(.board-scroll, .work-window .board) {
+    background: var(--ui-night) radial-gradient(circle at 1px 1px, #819baa55 1px, transparent 1px) 4px 4px / 12px 12px;
+  }
+
+  & :is(.note, .board-note[data-node-state="confirmed"]) {
+    background: var(--ui-cream);
+    color: var(--ui-ink);
+    border: var(--ui-seam) solid var(--ui-amber-deep);
+    box-shadow: 4px 5px 0 #071f2bd9;
+  }
+
+  & .pin { position: absolute; width: 25px; height: 24px; top: -12px; left: calc(50% - 12px); }
+
+  & :is(.threads path, .edge-layer > line) {
+    fill: none;
+    stroke: var(--ui-amber);
+    stroke-width: 1.5;
+    stroke-dasharray: 3 5;
+  }
+
+  & :is(.ui-button, .search-trigger) {
+    background: var(--ui-title);
+    color: var(--ui-white-ink);
+    border: 1px solid var(--ui-steel);
+    box-shadow: inset 0 1px var(--ui-steel-light), inset 0 -2px var(--ui-ink);
+    font: 17px/1 var(--ui-font);
+    transition: background-color var(--ui-speed);
+  }
+
+  & :is(.ui-button, .search-trigger):is(:hover, .is-hovered):not(:disabled, .is-disabled) { background: #38607a; }
+  & :is(.ui-button, .search-trigger):is(:active, .is-pressed):not(:disabled, .is-disabled) {
+    background: var(--ui-cream);
+    color: var(--ui-ink);
+    box-shadow: inset 0 2px var(--ui-amber-deep);
+  }
+
+  & :is(.ui-button, .search-trigger):is(:disabled, .is-disabled) {
+    background: var(--ui-fog-bright);
+    color: var(--ui-subtle);
+    border-color: var(--ui-card-line);
+    box-shadow: none;
+  }
+
+  & :is(.ui-button, .search-trigger):is(:focus-visible, .is-focused) { outline: 2px solid var(--ui-amber-deep); outline-offset: 2px; }
+
+  & :is(.records, .database-files) { border-inline-end: var(--ui-seam) solid var(--ui-steel-light); background: var(--ui-fog); }
+  & :is(.records .record, .file):is([aria-pressed="true"], [aria-current="true"]) {
+    background: var(--ui-paper);
+    border-inline-start-color: var(--ui-steel);
+    font-weight: 700;
+  }
+
+  & :is(.records .record, .file, .result-row):hover { background: var(--ui-fog-bright); }
+  & :is(.records .record, .file, .result-row):active { background: var(--ui-cream); }
+  & :is(.records .record, .file, .result-row):focus-visible { outline: 2px solid var(--ui-steel); outline-offset: -3px; }
+  & .file-number { font: 20px/1 var(--ui-font); color: #31546c; }
+  & :is(.article h4, .record h2) {
+    padding-bottom: 9px;
+    margin-bottom: 11px;
+    border-bottom: 2px solid var(--ui-title);
+    font: 700 clamp(20px, 2vw, 28px)/1.35 var(--ui-reading);
+  }
+
+  & :is(.article p, .record-text) { font: 400 15px/1.85 var(--ui-reading); }
+  & :is(.article-footer, .record-sources) {
+    margin-top: 16px;
+    padding-top: 7px;
+    border-top: var(--ui-seam) solid var(--ui-card-line);
+    color: var(--ui-subtle);
+    font-size: 12px;
+  }
+
+  & .phrase {
+    display: inline;
+    padding: 0 2px;
+    background: var(--ui-cream);
+    border: 0;
+    text-decoration: underline;
+    text-underline-offset: .2em;
+  }
+  & .phrase:is(:hover, [aria-pressed="true"]) { background: var(--ui-amber); }
+  & .phrase:active { box-shadow: inset 0 -2px var(--ui-amber-deep); }
+  & .phrase:focus-visible { outline: 2px solid var(--ui-steel); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is([data-ui-preview], [data-ui-game]) { --ui-speed: 0ms; }
+}
+

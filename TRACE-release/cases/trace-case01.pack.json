@@ -1,0 +1,1120 @@
+{
+  "schemaVersion": 1,
+  "contentVersion": "case01-real-v0.1",
+  "environment": "release",
+  "title": "TRACE：未完成的共识",
+  "integration": {
+    "status": "playable_draft",
+    "asOf": "2026-12-06",
+    "mappingStatus": "temporary",
+    "deliveries": [
+      "02 内容文案/TRACE_共享内容与文案总表.xlsx",
+      "02 内容文案/TRACE_第一关文案.docx"
+    ]
+  },
+  "chapters": [
+    {
+      "id": "PROLOGUE",
+      "title": "序章 · 迈阿密前夜",
+      "kind": "prologue",
+      "replacedBy": "CHAPTER-01",
+      "status": "playable",
+      "lines": [
+        {
+          "id": "D-01-001",
+          "speaker": "TRACE",
+          "text": "2026年G20迈阿密峰会即将召开，观测站正在整理历届峰会的贸易报道，为即将发布的专题报告做准备。",
+          "provenance": "06 剧情与提示表!G2"
+        },
+        {
+          "id": "D-01-002",
+          "speaker": "TRACE",
+          "text": "我们先来看2018年。当时中美贸易摩擦不断升级，美国原计划在次年元旦将一批中国商品的加征税率从10%提高至25%。不过，在阿根廷布宜诺斯艾利斯举行的G20峰会结束后，这项计划被推迟了。",
+          "provenance": "06 剧情与提示表!G3"
+        },
+        {
+          "id": "D-01-003",
+          "speaker": "TRACE",
+          "text": "系统已经根据当时的新闻资料生成了一份简报，但对关税上调为何推迟的解释还有待核实。请你查阅相关资料，确认这项决定是如何达成的。",
+          "provenance": "06 剧情与提示表!G4"
+        }
+      ]
+    },
+    {
+      "id": "CHAPTER-01",
+      "title": "第一案 · 被改写的元旦",
+      "kind": "case",
+      "status": "playable",
+      "caseId": "CASE-01",
+      "cinematic": {
+        "title": {
+          "label": "CASE 01",
+          "name": "被改写的元旦",
+          "context": "2018 · 阿根廷布宜诺斯艾利斯",
+          "task": "调查任务：核实美国暂缓关税上调的原因。",
+          "scriptId": "D-00-015",
+          "taskScriptId": "D-00-016"
+        },
+        "before": {
+          "entry": "BEFORE-01-01",
+          "exit": "investigation",
+          "skipTo": "end",
+          "nodes": [
+            {
+              "id": "BEFORE-01-01",
+              "speaker": "TRACE",
+              "text": "你好，调查员。我是观测站的调查辅助程序TRACE。",
+              "background": "observation-station",
+              "screen": "station",
+              "direction": "终端启动，国际新闻观测站标识出现。",
+              "next": "BEFORE-01-02",
+              "scriptId": "D-00-001"
+            },
+            {
+              "id": "BEFORE-01-02",
+              "speaker": "TRACE",
+              "text": "2026年G20迈阿密峰会即将召开，观测站正在筹备一期关于国际贸易合作的专题报道。相关资料已经整理好了，系统也生成了几份历史新闻简报，需要你在发布前核对一下。",
+              "background": "observation-station",
+              "screen": "trace",
+              "next": "BEFORE-01-03",
+              "scriptId": "D-00-002"
+            },
+            {
+              "id": "BEFORE-01-03",
+              "speaker": "玩家",
+              "text": "已经整理好了？我还以为得从一堆旧新闻里一篇篇找。",
+              "background": "observation-station",
+              "screen": "trace",
+              "next": "BEFORE-01-04",
+              "scriptId": "D-00-003"
+            },
+            {
+              "id": "BEFORE-01-04",
+              "speaker": "TRACE",
+              "text": "资料整理是我的工作。不过，自动分析系统有时会对新闻事件作出不够准确的判断，这部分需要你来核实。",
+              "background": "observation-station",
+              "screen": "trace",
+              "choices": [
+                {
+                  "id": "accept",
+                  "label": "接受",
+                  "next": "BEFORE-01-05"
+                },
+                {
+                  "id": "reluctant",
+                  "label": "不得不接受",
+                  "next": "D-00-017"
+                }
+              ],
+              "scriptId": "D-00-004",
+              "choiceScriptId": "D-00-020"
+            },
+            {
+              "id": "BEFORE-01-05",
+              "speaker": "玩家",
+              "text": "好，那就交给我吧。现在要看哪一份？",
+              "background": "observation-station",
+              "screen": "trace",
+              "next": "BEFORE-01-06",
+              "scriptId": "D-00-005"
+            },
+            {
+              "id": "D-00-017",
+              "speaker": "玩家",
+              "text": "其实我没得选，对吧？",
+              "background": "observation-station",
+              "screen": "trace",
+              "next": "D-00-018"
+            },
+            {
+              "id": "D-00-018",
+              "speaker": "TRACE",
+              "text": "系统已为调查员提供了两种选择。",
+              "background": "observation-station",
+              "screen": "trace",
+              "next": "D-00-019"
+            },
+            {
+              "id": "D-00-019",
+              "speaker": "玩家",
+              "text": "……行吧。要先看哪份？",
+              "background": "observation-station",
+              "screen": "trace",
+              "next": "BEFORE-01-06"
+            },
+            {
+              "id": "BEFORE-01-06",
+              "speaker": "TRACE",
+              "text": "先看第一份。这三份简报都与G20的贸易议题有关。G20是主要经济体讨论世界经济问题的合作论坛，我们这次主要关注各方在峰会期间是如何开展贸易合作的。",
+              "background": "observation-station",
+              "screen": "files",
+              "direction": "终端显示三份待复核的历史档案。",
+              "next": "BEFORE-01-07",
+              "scriptId": "D-00-006"
+            },
+            {
+              "id": "BEFORE-01-07",
+              "speaker": "玩家",
+              "text": "G20峰会的新闻我倒是看过不少，不过大多是会议开幕、领导人合影之类的。具体谈了些什么，还真没仔细了解过。",
+              "background": "observation-station",
+              "screen": "files",
+              "next": "BEFORE-01-08",
+              "scriptId": "D-00-007"
+            },
+            {
+              "id": "BEFORE-01-08",
+              "speaker": "TRACE",
+              "text": "第一份档案就涉及2018年的中美贸易摩擦。",
+              "background": "observation-station",
+              "screen": "files",
+              "next": "BEFORE-01-09",
+              "scriptId": "D-00-008"
+            },
+            {
+              "id": "BEFORE-01-09",
+              "speaker": "TRACE",
+              "text": "2018年，中美贸易摩擦不断升级。美国原计划在次年元旦将一批中国商品的加征税率从10%提高至25%。不过，在阿根廷举行的G20峰会结束后，这项计划被推迟了。",
+              "background": "observation-station",
+              "screen": "case-overview",
+              "direction": "屏幕切换至2018年布宜诺斯艾利斯峰会档案。",
+              "next": "BEFORE-01-10",
+              "scriptId": "D-00-009"
+            },
+            {
+              "id": "BEFORE-01-10",
+              "speaker": "玩家",
+              "text": "原先涨幅这么大，怎么后来又暂缓了？",
+              "background": "observation-station",
+              "screen": "case-overview",
+              "next": "BEFORE-01-11",
+              "scriptId": "D-00-010"
+            },
+            {
+              "id": "BEFORE-01-11",
+              "speaker": "TRACE",
+              "text": "系统认为，这是 G20 全体成员在布宜诺斯艾利斯峰会上共同作出的决定。",
+              "background": "observation-station",
+              "screen": "case-overview",
+              "next": "BEFORE-01-12",
+              "scriptId": "D-00-011"
+            },
+            {
+              "id": "BEFORE-01-12",
+              "speaker": "玩家",
+              "text": "全体成员？报告里有提到这是根据哪份文件得出的结论吗？",
+              "background": "observation-station",
+              "screen": "case-overview",
+              "next": "BEFORE-01-13",
+              "scriptId": "D-00-012"
+            },
+            {
+              "id": "BEFORE-01-13",
+              "speaker": "TRACE",
+              "text": "没有注明出处，这也是这份简报需要复核的原因。我已经调出了当时的关税公告，你可以从这里开始调查。",
+              "background": "observation-station",
+              "screen": "case-overview",
+              "next": "BEFORE-01-14",
+              "scriptId": "D-00-013"
+            },
+            {
+              "id": "BEFORE-01-14",
+              "speaker": "玩家",
+              "text": "好，我先看看这份公告。",
+              "background": "observation-station",
+              "screen": "case-overview",
+              "direction": "档案加载完成，进入调查界面。",
+              "next": "end",
+              "scriptId": "D-00-014"
+            }
+          ]
+        },
+        "after": {
+          "entry": "D-01-027",
+          "exit": "case-complete",
+          "skipTo": "end",
+          "nodes": [
+            {
+              "id": "D-01-027",
+              "speaker": "玩家",
+              "text": "原来G20峰会不只是大家坐在一起开会，成员之间也可以借这个机会单独会谈、协商。像这次工作晚宴，就暂时缓解了两国之间的贸易摩擦。",
+              "background": "observation-station",
+              "screen": "case-revised",
+              "next": "D-01-028"
+            },
+            {
+              "id": "D-01-028",
+              "speaker": "TRACE",
+              "text": "没错。作为一个非正式的国际经济合作论坛，G20不仅提供正式的会议议程，也为成员之间更灵活的沟通创造了机会。",
+              "background": "observation-station",
+              "screen": "case-revised",
+              "next": "D-01-029"
+            },
+            {
+              "id": "D-01-029",
+              "speaker": "TRACE",
+              "text": "不过，这次会晤的成果并没有持续太久。2019年5月10日，美方还是将这批商品的加征税率提高到了25%，部分符合条件的货物另有过渡安排。",
+              "background": "observation-station",
+              "screen": "archive-update",
+              "next": "D-01-030"
+            },
+            {
+              "id": "D-01-030",
+              "speaker": "玩家",
+              "text": "后来还是涨了？我还以为那次晚宴谈得挺顺利的。",
+              "background": "observation-station",
+              "screen": "archive-update",
+              "next": "D-01-031"
+            },
+            {
+              "id": "D-01-031",
+              "speaker": "TRACE",
+              "text": "是的。那次会晤确实暂时缓解了贸易摩擦，但双方达成的是暂缓加税、继续磋商的共识。G20提供了协商的机会，却不能保证相关分歧一定能够得到解决。",
+              "background": "observation-station",
+              "screen": "archive-update",
+              "next": "D-01-032"
+            },
+            {
+              "id": "D-01-032",
+              "speaker": "玩家",
+              "text": "看来两国之间的分歧都不是那么容易解决的，如果是G20各方共同参与的议题，协调起来应该更复杂吧。",
+              "background": "observation-station",
+              "screen": "archive-update",
+              "next": "D-01-033"
+            },
+            {
+              "id": "D-01-033",
+              "speaker": "TRACE",
+              "text": "的确，要让各方达成共识并不容易。我们接下来看看2016年杭州峰会的贸易与投资议题，了解一份共同成果是如何形成的。",
+              "background": "observation-station",
+              "screen": "archive-update",
+              "next": "end"
+            }
+          ]
+        },
+        "archiveUpdate": {
+          "id": "D-01-035",
+          "title": "2019年5月后续档案",
+          "text": "2019年5月10日起，美方对相关清单商品的加征税率上调至25%；部分符合出口和申报时间条件的货物适用过渡安排。",
+          "metric": {
+            "label": "相关清单商品加征税率",
+            "from": "10%",
+            "to": "25%"
+          },
+          "sourceIds": [
+            "SRC-01-016"
+          ]
+        },
+        "completion": {
+          "id": "D-01-034",
+          "screen": "next-file",
+          "actionLabel": "开启下一案"
+        }
+      }
+    },
+    {
+      "id": "CHAPTER-02",
+      "title": "第二案 · 一份共识的诞生",
+      "kind": "case",
+      "status": "reserved",
+      "provenance": "06 剧情与提示表!G25"
+    },
+    {
+      "id": "CHAPTER-03",
+      "title": "第三案 · 未完成的共识",
+      "kind": "case",
+      "status": "reserved"
+    },
+    {
+      "id": "EPILOGUE",
+      "title": "终章 · 回到迈阿密前夜",
+      "kind": "epilogue",
+      "status": "reserved"
+    }
+  ],
+  "sources": [
+    {
+      "id": "SRC-01-001",
+      "title": "G20 Leaders’ Declaration: Building consensus for fair and sustainable development",
+      "kind": "峰会领导人宣言",
+      "publisher": "G20",
+      "eventDate": "2018-11-30 至 2018-12-02",
+      "publishedOn": "2018-12-02",
+      "url": "https://www.consilium.europa.eu/media/37247/buenos_aires_leaders_declaration.pdf",
+      "summary": "宣言第27段承认多边贸易体制的贡献，并支持对WTO进行必要改革。",
+      "supports": "可用于核对G20正式宣言中的贸易议题。",
+      "citationBoundary": "第27段未写明中美关税暂缓安排；仅凭这一段不能证明全体成员未以其他方式作出决定。",
+      "verification": "verified",
+      "provenance": {
+        "sheet": "01 新闻总表",
+        "row": 2,
+        "verificationNote": "已核对宣言原文第27段。峰会日期按北京时间填写：开幕日程参见 https://www.guanxiweb.com/GuanXiWeb/News/ViewNews?newsId=148752 ，闭幕报道参见 https://www.chinanews.com/gn/2018/12-02/8690643.shtml 。外交部资料记载宣言于会后发表，结合闭幕报道，按北京时间记为2018-12-02：https://www.fmprc.gov.cn/web/wjb_673085/zzjg_673183/gjjjs_674249/gjzzyhygk_674253/wsgjt_674255/gx_674259/ 。欧盟页面标注2018-12-01，未注明时区：https://www.consilium.europa.eu/en/press/press-releases/2018/12/01/g20-leaders-declaration/ 。本地文件：2018-01 布宜诺斯艾利斯领导人宣言.pdf。"
+      },
+      "referenceUrls": [
+        "https://www.consilium.europa.eu/en/press/press-releases/2018/12/01/g20-leaders-declaration/"
+      ]
+    },
+    {
+      "id": "SRC-01-003",
+      "title": "王毅：中美停止相互加征新的关税",
+      "kind": "中方会后通报",
+      "publisher": "中华人民共和国外交部",
+      "eventDate": "2018-12-02",
+      "publishedOn": "2018-12-02",
+      "url": "https://www.fmprc.gov.cn/web/wjbz_673089/zyhd_673091/201812/t20181202_7579186.shtml",
+      "summary": "王毅介绍，中美元首就停止相互加征新的关税达成共识，双方工作团队将继续磋商。",
+      "supports": "支持中方对会晤结果及继续磋商的表述。",
+      "citationBoundary": "中方单方通报；未在此处具体说明美方2000亿美元商品10%和25%的安排，需结合美方材料。",
+      "verification": "verified",
+      "provenance": {
+        "sheet": "01 新闻总表",
+        "row": 3,
+        "verificationNote": "已核对外交部原网页与本地 PDF，会晤及网页发布日期均为2018-12-02（北京时间）。对应文件：2018-04 中美元首场边会晤结果｜中方通报.pdf。"
+      }
+    },
+    {
+      "id": "SRC-01-004",
+      "title": "Statement from the Press Secretary Regarding the President’s Working Dinner with China",
+      "kind": "美方会后通报",
+      "publisher": "美国白宫",
+      "eventDate": "2018-12-02",
+      "publishedOn": "2018-12-02",
+      "url": "https://trumpwhitehouse.archives.gov/briefings-statements/statement-press-secretary-regarding-presidents-working-dinner-china/",
+      "summary": "白宫称暂不在2019年元旦把相关商品的加征税率从10%提高至25%；双方将就有关问题开展磋商，力争90天内达成协议。",
+      "supports": "支持美方所述的具体暂缓安排及当时的90天谈判表述。",
+      "citationBoundary": "白宫单方公开声明；不等同于G20全体共识，也不能单独证明后续执行及谈判结果。",
+      "verification": "verified",
+      "provenance": {
+        "sheet": "01 新闻总表",
+        "row": 4,
+        "verificationNote": "已核对白宫原网页和本地 PDF，原网页标为当地2018-12-01；北京时间日期参见 https://www.rfa.org/mandarin/zhuanlan/zhongguotoushi/panel-12062018112142.html 。对应文件：2018-05 中美元首场边会晤结果｜白宫会后通报.pdf。"
+      }
+    },
+    {
+      "id": "SRC-01-009",
+      "title": "US, China agree on trade war ceasefire after Trump, Xi summit",
+      "kind": "媒体报道",
+      "publisher": "路透社（官网历史页面存档）",
+      "eventDate": "2018-12-02",
+      "publishedOn": "2018-12-02",
+      "url": "https://web.archive.org/web/20181202040217/https://www.reuters.com/article/us-g20-argentina/u-s-china-agree-trade-war-ceasefire-after-trump-xi-summit-idUSKCN1O031C",
+      "summary": "路透社报道，双方会后宣布的消息发生在G20峰会结束时举行的工作晚宴之后。",
+      "supports": "可支持峰会期间举行中美工作晚宴及其会后背景；报道同时转述双方说法。",
+      "citationBoundary": "标题及开头已直接透露关税暂缓，若开放原文会提前揭晓；媒体报道与政策文件应区分使用。",
+      "verification": "verified",
+      "provenance": {
+        "sheet": "01 新闻总表",
+        "row": 5,
+        "verificationNote": "已核对会后结果稿及会晤日期：会晤发生在北京时间2018-12-02，路透社会后报道存档当日已有更新，因此结果稿的北京时间发稿日期可确定为2018-12-02。会晤日期依据外交部报道：https://www.fmprc.gov.cn/web/wjbz_673089/zyhd_673091/201812/t20181202_7579186.shtml 。会后稿另见雅虎转载：https://www.yahoo.com/news/u-china-declare-90-day-025752788.html 。同编号会前快照：https://web.archive.org/web/20181201104751/https://www.reuters.com/article/us-g20-argentina-idUSKCN1O031C 。对应 PDF：2018-10 路透社会后报道｜2018-12-02早期存档正文.pdf。原文入口展示时机待确认。"
+      },
+      "usage": "会后资料备查，联调版不在游戏内展示原文入口"
+    },
+    {
+      "id": "SRC-01-011",
+      "title": "USTR Finalizes Tariffs on $200 Billion of Chinese Imports in Response to China’s Unfair Trade Practices",
+      "kind": "美国贸易代表办公室公告",
+      "publisher": "美国贸易代表办公室（USTR）",
+      "eventDate": "2018-09-24：加征10%；2019-01-01：原计划上调至25%",
+      "publishedOn": "2018-09-18",
+      "url": "https://ustr.gov/about-us/policy-offices/press-office/press-releases/2018/september/ustr-finalizes-tariffs-200",
+      "summary": "美方公布，对约2000亿美元中国进口商品中的清单商品自2018年9月24日起加征10%关税，并原计划自2019年1月1日起提高至25%。",
+      "supports": "支持第一案原定10%升至25%的关税计划及所涉商品范围。",
+      "citationBoundary": "针对清单内商品，非全部中国进口商品；公告记录原定计划，是否推迟需另用会后材料核对。",
+      "verification": "verified",
+      "provenance": {
+        "sheet": "01 新闻总表",
+        "row": 6,
+        "verificationNote": "已核对 USTR 原网页、早期存档和美国联邦公报；2019-01-01 为原计划上调日期，后续是否推迟另查会晤资料。早期存档：https://web.archive.org/web/20180918140316/https://ustr.gov/about-us/policy-offices/press-office/press-releases/2018/september/ustr-finalizes-tariffs-200 。联邦公报：https://www.govinfo.gov/content/pkg/FR-2018-09-21/html/2018-20610.htm 。本地文件为网页正文重排：2018-13 美国公布2000亿美元商品关税计划｜网页正文归档.pdf。"
+      },
+      "referenceUrls": [
+        "https://www.govinfo.gov/content/pkg/FR-2018-09-21/html/2018-20610.htm"
+      ]
+    },
+    {
+      "id": "SRC-01-016",
+      "title": "CSMS# 19-000236 - UPDATE-Change in Effective Date of Duty Increase of Section 301 (Tranche 3) Duties",
+      "kind": "海关政策通知",
+      "publisher": "美国海关与边境保护局（CBP）",
+      "eventDate": "2019-05-10",
+      "publishedOn": "2019-05-10",
+      "url": "https://content.govdelivery.com/accounts/USDHSCBP/bulletins/243f782",
+      "summary": "美方对相关清单商品的加征税率上调至25%，通知对出口、进口申报时间符合条件的货物另作10%税率安排。",
+      "supports": "支持2019年5月10日相关税率调整及部分符合条件货物的处理。",
+      "citationBoundary": "适用范围受商品清单、对美出口时间和申报时间等限制；后续细则对过渡安排作进一步规定，不能笼统表述所有在途商品均除外。",
+      "verification": "verified",
+      "provenance": {
+        "sheet": "01 新闻总表",
+        "row": 7,
+        "verificationNote": "已核对海关通知索引、第三方网页打印件和联邦公报。海关通知与联邦公报对原时区名称的写法存在差异，具体执行以正式法规及后续细则为准。联邦公报：https://www.govinfo.gov/content/pkg/FR-2019-05-09/html/2019-09681.htm 。原 CSMS 页面未能直接打开；打印件：https://www.itbstevetowers.com/wp-content/uploads/2019/05/CBP-release-Customs-and-Border-Protection-CBP-Cargo-Systems-Messaging-Service.pdf 。后续细则：https://content.govdelivery.com/accounts/USDHSCBP/bulletins/24a74b6 。"
+      },
+      "referenceUrls": [
+        "https://www.govinfo.gov/content/pkg/FR-2019-05-09/html/2019-09681.htm",
+        "https://content.govdelivery.com/accounts/USDHSCBP/bulletins/24a74b6"
+      ]
+    },
+    {
+      "id": "SRC-01-017",
+      "title": "Summit backs WTO reform ahead of Trump, Xi trade talks",
+      "kind": "会前新闻报道",
+      "publisher": "路透社；南非广播公司 SABC News 转载",
+      "eventDate": "2018-12-02",
+      "publishedOn": "2018-12-02",
+      "url": "https://www.sabcnews.com/sabcnews/summit-backs-wto-reform-ahead-of-trump-xi-trade-talks/",
+      "summary": "路透社会前报道峰会声明支持WTO改革，并提及两国领导人计划在晚餐期间会谈。",
+      "supports": "支持峰会贸易改革议题和会谈计划，可作为进入双方会后资料的线索。",
+      "citationBoundary": "会前报道，只能证明当时报道的会谈计划与峰会背景；实际会晤和结果需用会后材料核对。",
+      "verification": "verified",
+      "provenance": {
+        "sheet": "01 新闻总表",
+        "row": 8,
+        "verificationNote": "已核对SABC网页正文及转载时间；原文未披露会后结果。本地PDF为网页正文重排：2018-18 峰会宣言与会前工作晚宴｜路透社SABC转载正文.pdf。Business Standard同期转载：https://www.business-standard.com/article/reuters/summit-backs-wto-reform-ahead-of-trump-xi-trade-talks-118120100787_1.html 。"
+      },
+      "referenceUrls": [
+        "https://www.business-standard.com/article/reuters/summit-backs-wto-reform-ahead-of-trump-xi-trade-talks-118120100787_1.html"
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "id": "E-01-002",
+      "caseId": "CASE-01",
+      "displayNumber": 1,
+      "title": "原定的关税上调计划",
+      "type": "政策公告摘要",
+      "origin": "real",
+      "body": "美国宣布，自2018年9月24日起，对价值约2000亿美元的中国输美商品加征10%的关税（进口税），并计划于2019年1月1日将加征税率提高至25%。",
+      "sourceIds": [
+        "SRC-01-011"
+      ],
+      "readingTemplate": "T01",
+      "readingLayout": "below",
+      "phrases": [
+        {
+          "id": "P-01-002",
+          "text": "G20领导人峰会"
+        }
+      ],
+      "provenance": {
+        "sheet": "02 证物表",
+        "row": 3,
+        "archiveNote": "临时联调系统提示"
+      },
+      "archiveNote": "可从「G20领导人峰会」查找当时的正式会议文件。",
+      "core": false
+    },
+    {
+      "id": "E-01-003",
+      "caseId": "CASE-01",
+      "displayNumber": 2,
+      "title": "布宜诺斯艾利斯峰会宣言",
+      "type": "共同文件摘要",
+      "origin": "real",
+      "body": "峰会宣言指出，多边贸易体制（国际贸易的共同规则体系）仍需改进，支持世界贸易组织（WTO）改革。",
+      "sourceIds": [
+        "SRC-01-001"
+      ],
+      "readingTemplate": "T03",
+      "titleParts": [
+        "布宜诺斯艾利斯",
+        "峰会宣言"
+      ],
+      "readingLayout": "below",
+      "phrases": [
+        {
+          "id": "P-01-003",
+          "text": "多边贸易体制"
+        }
+      ],
+      "provenance": {
+        "sheet": "02 证物表",
+        "row": 4,
+        "archiveNote": "02 证物表!F4"
+      },
+      "archiveNote": "全文未记载中美暂缓加税的具体安排。",
+      "core": true
+    },
+    {
+      "id": "E-01-004",
+      "caseId": "CASE-01",
+      "displayNumber": 3,
+      "title": "峰会与会前晚宴报道",
+      "type": "会前新闻报道摘要",
+      "origin": "real",
+      "body": "峰会声明支持世界贸易组织（WTO）改革。报道提到中美元首计划共进工作晚宴；会晤结果当时尚未公布。",
+      "sourceIds": [
+        "SRC-01-017"
+      ],
+      "readingTemplate": "T02",
+      "titleParts": [
+        "峰会",
+        "与会前晚宴报道"
+      ],
+      "paragraphBreaks": [
+        20
+      ],
+      "readingLayout": "below",
+      "phrases": [
+        {
+          "id": "P-01-004",
+          "text": "工作晚宴"
+        }
+      ],
+      "provenance": {
+        "sheet": "02 证物表",
+        "row": 5
+      },
+      "core": false
+    },
+    {
+      "id": "E-01-005",
+      "caseId": "CASE-01",
+      "displayNumber": 4,
+      "title": "中方会晤通报",
+      "type": "中方会后通报摘要",
+      "origin": "real",
+      "body": "王毅介绍中美元首会晤情况时表示，双方已达成共识，停止相互加征新的关税。双方工作团队将继续磋商。",
+      "sourceIds": [
+        "SRC-01-003"
+      ],
+      "readingTemplate": "T01",
+      "readingLayout": "below",
+      "phrases": [],
+      "provenance": {
+        "sheet": "02 证物表",
+        "row": 6
+      },
+      "core": true
+    },
+    {
+      "id": "E-01-006",
+      "caseId": "CASE-01",
+      "displayNumber": 5,
+      "title": "美方工作晚宴声明",
+      "type": "白宫会后声明摘要",
+      "origin": "real",
+      "body": "白宫声明称，美方同意暂缓元旦加税，维持10%的加征税率。双方争取在90天内达成协议；若未达成，税率将提高至25%。",
+      "sourceIds": [
+        "SRC-01-004"
+      ],
+      "readingTemplate": "T01",
+      "readingLayout": "below",
+      "phrases": [],
+      "provenance": {
+        "sheet": "02 证物表",
+        "row": 7
+      },
+      "core": true
+    }
+  ],
+  "cases": [
+    {
+      "id": "CASE-01",
+      "title": "被改写的元旦",
+      "briefing": "调查任务：核实美国暂缓关税上调的原因。",
+      "initialEvidenceIds": [
+        "E-01-002"
+      ],
+      "importedEvidenceIds": [],
+      "searchRules": [
+        {
+          "id": "Q-01-001",
+          "sourceEvidenceId": "E-01-002",
+          "phraseIds": [
+            "P-01-002"
+          ],
+          "match": "single",
+          "resultEvidenceIds": [
+            "E-01-003"
+          ],
+          "kind": "core",
+          "status": "temporary_integration"
+        },
+        {
+          "id": "Q-01-002",
+          "sourceEvidenceId": "E-01-003",
+          "phraseIds": [
+            "P-01-003"
+          ],
+          "match": "single",
+          "resultEvidenceIds": [
+            "E-01-004"
+          ],
+          "kind": "core",
+          "status": "temporary_integration"
+        },
+        {
+          "id": "Q-01-003",
+          "sourceEvidenceId": "E-01-004",
+          "phraseIds": [
+            "P-01-004"
+          ],
+          "match": "single",
+          "resultEvidenceIds": [
+            "E-01-005",
+            "E-01-006"
+          ],
+          "kind": "core",
+          "status": "temporary_integration"
+        }
+      ],
+      "graph": {
+        "layout": {
+          "columns": 4,
+          "lanes": 2
+        },
+        "nodes": [
+          {
+            "id": "N-01-001",
+            "label": "元旦关税上调计划",
+            "shortLabel": "元旦上调计划",
+            "summary": "拟从10%升至25%",
+            "position": {
+              "column": 1,
+              "lane": 1.5,
+              "role": "start",
+              "caption": "调查起点"
+            },
+            "description": "原定于2019年元旦由10%升至25%。决定来源待查。",
+            "readWhen": {
+              "allOf": [
+                "E-01-002"
+              ]
+            },
+            "provenance": "04 事件重构表!A2:J2"
+          },
+          {
+            "id": "N-01-002",
+            "label": "G20正式会议",
+            "summary": "宣言未载明\n关税暂缓安排",
+            "position": {
+              "column": 2,
+              "lane": 1,
+              "role": "branch",
+              "caption": "正式会议分支"
+            },
+            "description": "支持WTO改革，宣言未记载具体关税安排。",
+            "readWhen": {
+              "allOf": [
+                "E-01-003"
+              ]
+            },
+            "provenance": "04 事件重构表!A3:J3"
+          },
+          {
+            "id": "N-01-003",
+            "label": "工作晚宴线索",
+            "summary": "会前预告晚宴",
+            "position": {
+              "column": 2,
+              "lane": 2,
+              "role": "branch",
+              "caption": "双边会晤分支"
+            },
+            "description": "会前新闻提到双方计划举行工作晚宴；实际会晤及结果需要继续核实。",
+            "readWhen": {
+              "allOf": [
+                "E-01-004"
+              ]
+            },
+            "provenance": "04 事件重构表!A4:J4"
+          },
+          {
+            "id": "N-01-004",
+            "label": "会后公开记录",
+            "summary": "核对双方会后通报",
+            "position": {
+              "column": 3,
+              "lane": 2
+            },
+            "description": "分别查阅中方通报和白宫声明，核对会晤情况及关税安排。",
+            "readWhen": {
+              "anyOf": [
+                "E-01-005",
+                "E-01-006"
+              ]
+            },
+            "provenance": "04 事件重构表!A5:J5",
+            "variants": [
+              {
+                "readWhen": {
+                  "allOf": [
+                    "E-01-005",
+                    "E-01-006"
+                  ]
+                },
+                "description": "已读中方通报和美方声明。",
+                "summary": "已读双方记录"
+              },
+              {
+                "readWhen": {
+                  "allOf": [
+                    "E-01-005"
+                  ]
+                },
+                "description": "已读中方会晤通报。",
+                "summary": "已读中方通报"
+              },
+              {
+                "readWhen": {
+                  "allOf": [
+                    "E-01-006"
+                  ]
+                },
+                "description": "已读美方工作晚宴声明。",
+                "summary": "已读美方声明"
+              }
+            ]
+          },
+          {
+            "id": "N-01-005",
+            "label": "暂缓关税上调 · 继续磋商",
+            "shortLabel": "暂缓关税上调",
+            "summary": "双方继续磋商",
+            "position": {
+              "column": 4,
+              "lane": 2,
+              "role": "conclusion",
+              "caption": "调查结论"
+            },
+            "description": "中方通报介绍停止相互加征新关税及继续磋商；白宫声明具体记录了暂缓元旦上调的安排。",
+            "readWhen": {
+              "allOf": [
+                "E-01-005",
+                "E-01-006"
+              ]
+            },
+            "provenance": "04 事件重构表!A6:J6"
+          }
+        ],
+        "edges": [
+          {
+            "id": "L-01-001",
+            "label": "会后记录支持暂缓安排",
+            "description": "根据中美双方公开记录，显示双边会晤与暂缓加税、继续磋商的关联。",
+            "from": "N-01-004",
+            "to": "N-01-005",
+            "kind": "evidence_association",
+            "provenance": "04 事件重构表!A7:J7"
+          },
+          {
+            "id": "L-01-002",
+            "label": "核查正式会议",
+            "description": "从已知关税计划出发，核查峰会正式文件。",
+            "from": "N-01-001",
+            "to": "N-01-002",
+            "kind": "investigation_path",
+            "provenance": "04 事件重构表!A8:J8"
+          },
+          {
+            "id": "L-01-003",
+            "label": "追查工作晚宴线索",
+            "description": "从已知关税计划出发，通过同期报道追查中美会晤。",
+            "from": "N-01-001",
+            "to": "N-01-003",
+            "kind": "investigation_path",
+            "provenance": "04 事件重构表!A9:J9"
+          },
+          {
+            "id": "L-01-004",
+            "label": "查找会后记录",
+            "description": "从会晤线索继续寻找双方各自的会后公开记录。",
+            "from": "N-01-003",
+            "to": "N-01-004",
+            "kind": "investigation_path",
+            "provenance": "04 事件重构表!A10:J10"
+          }
+        ],
+        "completionHintNodeIds": [
+          "N-01-001",
+          "N-01-002",
+          "N-01-003",
+          "N-01-004",
+          "N-01-005"
+        ]
+      },
+      "report": {
+        "sourceEvidenceId": "E-01-001",
+        "readingTemplate": "T04",
+        "title": "2018 G20贸易观察简报",
+        "origin": "fictional_report",
+        "contextSourceIds": [
+          "SRC-01-001",
+          "SRC-01-004",
+          "SRC-01-011"
+        ],
+        "provenance": "02 证物表!F2；05 报告修订表第 2 行",
+        "document": {
+          "body": [
+            "G20（二十国集团）是主要经济体讨论经济问题的合作论坛。"
+          ],
+          "inference": {
+            "label": "系统推断",
+            "flow": [
+              {
+                "segmentId": "S-01-003"
+              },
+              "，",
+              {
+                "segmentId": "S-01-002"
+              },
+              "，",
+              {
+                "segmentId": "S-01-004"
+              },
+              "。"
+            ]
+          }
+        },
+        "segments": [
+          {
+            "id": "S-01-003",
+            "text": "2018年G20领导人峰会期间",
+            "selectable": true
+          },
+          {
+            "id": "S-01-002",
+            "text": "G20全体成员作出共同决定",
+            "selectable": true
+          },
+          {
+            "id": "S-01-004",
+            "text": "美方暂缓关税上调计划",
+            "selectable": true
+          }
+        ],
+        "requiredCheckIds": [
+          "R-01-001"
+        ],
+        "feedback": {
+          "wrong_statement": "请再核对一下报告所说的决定来自哪一方。"
+        },
+        "checks": [
+          {
+            "id": "R-01-001",
+            "segmentId": "S-01-002",
+            "acceptedSets": [
+              [
+                "E-01-003",
+                "E-01-005",
+                "E-01-006"
+              ]
+            ],
+            "replacementText": "北京时间2018年12月2日，中美元首在G20布宜诺斯艾利斯峰会期间举行双边会晤，就停止关税升级、继续开展经贸磋商达成共识。美方宣布暂缓原定于 2019 年1月1日实施的关税上调计划，维持当时的 10% 加征税率。G20 领导人宣言中没有对这一具体安排的说明。",
+            "replacementScope": "inference",
+            "replacementHighlight": "中美元首在G20布宜诺斯艾利斯峰会期间举行双边会晤",
+            "feedback": {
+              "passed": "决定来源已经核实，报告可以提交了。",
+              "mismatch": "请移出无关证物，再核对峰会宣言及双方会后通报。"
+            },
+            "insufficientWhenMissing": [
+              {
+                "evidenceIds": [
+                  "E-01-003"
+                ],
+                "message": "还需要峰会宣言，核对正式会议的成果。"
+              },
+              {
+                "evidenceIds": [
+                  "E-01-005",
+                  "E-01-006"
+                ],
+                "message": "请补齐中美双方的会后通报。"
+              }
+            ],
+            "successStory": [
+              {
+                "id": "D-01-021",
+                "speaker": "系统",
+                "text": "2019年5月10日起，美方对相关清单商品的加征税率上调至25%；部分符合出口和申报时间条件的货物适用过渡安排。",
+                "provenance": "06 剧情与提示表!G22",
+                "sourceIds": [
+                  "SRC-01-016"
+                ],
+                "citeInStory": true
+              }
+            ],
+            "provenance": "05 报告修订表第 2 行；06 剧情与提示表 D-01-016～021",
+            "replacementScriptId": "D-01-020"
+          }
+        ]
+      },
+      "trace": {
+        "dialogues": [
+          {
+            "id": "TRACE-01-ENTER",
+            "event": "case_entered",
+            "lines": [
+              {
+                "id": "D-00-016",
+                "speaker": "TRACE",
+                "text": "调查任务：核实美国暂缓关税上调的原因。"
+              }
+            ]
+          }
+        ],
+        "hintTracks": [
+          {
+            "id": "H-01-001",
+            "lines": [
+              {
+                "id": "D-01-004",
+                "speaker": "TRACE",
+                "text": "先查一下当时的峰会。",
+                "provenance": "06 剧情与提示表!G5"
+              },
+              {
+                "id": "D-01-005",
+                "speaker": "TRACE",
+                "text": "看看正式会议发布了哪些文件。",
+                "provenance": "06 剧情与提示表!G6"
+              },
+              {
+                "id": "D-01-006",
+                "speaker": "TRACE",
+                "text": "检索「G20领导人峰会」。",
+                "provenance": "06 剧情与提示表!G7"
+              }
+            ],
+            "until": {
+              "allOf": [
+                "E-01-003"
+              ]
+            }
+          },
+          {
+            "id": "H-01-002",
+            "lines": [
+              {
+                "id": "D-01-007",
+                "speaker": "TRACE",
+                "text": "宣言里没有这项具体安排。",
+                "provenance": "06 剧情与提示表!G8"
+              },
+              {
+                "id": "D-01-008",
+                "speaker": "TRACE",
+                "text": "查一下峰会期间的新闻。",
+                "provenance": "06 剧情与提示表!G9"
+              },
+              {
+                "id": "D-01-009",
+                "speaker": "TRACE",
+                "text": "检索「多边贸易体制」。",
+                "provenance": "06 剧情与提示表!G10"
+              }
+            ],
+            "when": {
+              "allOf": [
+                "E-01-003"
+              ]
+            },
+            "until": {
+              "allOf": [
+                "E-01-004"
+              ]
+            }
+          },
+          {
+            "id": "H-01-003",
+            "lines": [
+              {
+                "id": "D-01-010",
+                "speaker": "TRACE",
+                "text": "晚宴的线索已经找到，再核对双方如何说明这次会晤。",
+                "provenance": "06 剧情与提示表!G11"
+              },
+              {
+                "id": "D-01-011",
+                "speaker": "TRACE",
+                "text": "找到双方各自发布的会后消息。",
+                "provenance": "06 剧情与提示表!G12"
+              },
+              {
+                "id": "D-01-012",
+                "speaker": "TRACE",
+                "text": "检索「工作晚宴」。",
+                "provenance": "06 剧情与提示表!G13"
+              }
+            ],
+            "when": {
+              "allOf": [
+                "E-01-004"
+              ]
+            },
+            "until": {
+              "allOf": [
+                "E-01-005",
+                "E-01-006"
+              ]
+            }
+          },
+          {
+            "id": "H-01-004",
+            "lines": [
+              {
+                "id": "D-01-013",
+                "speaker": "TRACE",
+                "text": "可以核对原报告了。",
+                "provenance": "06 剧情与提示表!G14"
+              },
+              {
+                "id": "D-01-014",
+                "speaker": "TRACE",
+                "text": "留意宣言与会后通报涉及的成员。",
+                "provenance": "06 剧情与提示表!G15"
+              },
+              {
+                "id": "D-01-015",
+                "speaker": "TRACE",
+                "text": "出示峰会宣言和中美双方通报。",
+                "provenance": "06 剧情与提示表!G16"
+              }
+            ],
+            "when": {
+              "allOf": [
+                "E-01-003",
+                "E-01-005",
+                "E-01-006"
+              ]
+            }
+          }
+        ],
+        "closureSummary": {
+          "findings": [
+            "系统误将关税暂缓归因于 G20 全体成员的共同决定。根据峰会宣言及中美双方的会后通报，关税暂缓安排实际来自峰会期间举行的中美双边会晤。"
+          ],
+          "mechanism": [
+            "G20作为非正式国际经济合作论坛，除了组织正式会议，也为成员提供了灵活的沟通机会。各方可以利用峰会期间的机会开展双边会晤，协调分歧、推进磋商。不过，G20本身并不能强制成员执行特定政策，相关共识的落实仍取决于各方的决定与行动。"
+          ],
+          "keywords": [
+            {
+              "label": "非正式机制"
+            },
+            {
+              "label": "场边会晤"
+            },
+            {
+              "label": "双边共识"
+            }
+          ]
+        },
+        "summary": [
+          {
+            "id": "D-01-022",
+            "speaker": "TRACE",
+            "text": "系统误将关税暂缓归因于 G20 全体成员的共同决定。根据峰会宣言及中美双方的会后通报，关税暂缓安排实际来自峰会期间举行的中美双边会晤。",
+            "sourceIds": [
+              "SRC-01-001",
+              "SRC-01-003",
+              "SRC-01-004"
+            ]
+          },
+          {
+            "id": "D-01-025",
+            "speaker": "TRACE",
+            "text": "G20作为非正式国际经济合作论坛，除了组织正式会议，也为成员提供了灵活的沟通机会。各方可以利用峰会期间的机会开展双边会晤，协调分歧、推进磋商。不过，G20本身并不能强制成员执行特定政策，相关共识的落实仍取决于各方的决定与行动。"
+          }
+        ]
+      }
+    }
+  ]
+}

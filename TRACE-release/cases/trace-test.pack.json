@@ -1,0 +1,363 @@
+{
+  "schemaVersion": 1,
+  "contentVersion": "foundation-test-1",
+  "environment": "test",
+  "title": "TRACE：未完成的共识",
+  "chapters": [
+    {
+      "id": "FW-INTRO",
+      "title": "序章 · 联调提示",
+      "kind": "prologue",
+      "status": "playable",
+      "lines": [
+        {
+          "id": "FW-INTRO-1",
+          "speaker": "TRACE",
+          "text": "本案为虚构联调。先打开初始便笺，点选其中的短语，再检索相关记录。"
+        }
+      ]
+    },
+    {
+      "id": "FW-CASE-01",
+      "title": "第一案 · 虚构排班调查",
+      "kind": "case",
+      "status": "playable",
+      "caseId": "TEST-CASE-A"
+    },
+    {
+      "id": "FW-CASE-02",
+      "title": "第二案 · 一份共识的诞生",
+      "kind": "case",
+      "status": "reserved"
+    },
+    {
+      "id": "FW-CASE-03",
+      "title": "第三案 · 未完成的共识",
+      "kind": "case",
+      "status": "reserved"
+    },
+    {
+      "id": "FW-EPILOGUE",
+      "title": "终章 · 回到迈阿密前夜",
+      "kind": "epilogue",
+      "status": "reserved"
+    }
+  ],
+  "sources": [
+    {
+      "id": "TEST-SRC",
+      "title": "【虚构来源】纸雾站联调素材",
+      "publisher": "虚构机构 · 纸雾站",
+      "kind": "fictional_test",
+      "verification": "test_only"
+    }
+  ],
+  "evidence": [
+    {
+      "id": "TEST-E-NOTICE",
+      "caseId": "TEST-CASE-A",
+      "title": "【虚构】初始便笺",
+      "type": "虚构测试记录",
+      "body": "请查钟表记录。若日志已收录，可再查检修清单。",
+      "origin": "fictional_test",
+      "sourceIds": [
+        "TEST-SRC"
+      ],
+      "phrases": [
+        {
+          "id": "TEST-P-CLOCK",
+          "text": "钟表记录"
+        },
+        {
+          "id": "TEST-P-CHECKLIST",
+          "text": "检修清单"
+        }
+      ],
+      "displayNumber": 1,
+      "readingLayout": "below",
+      "figure": { "src": "./assets/test-ledger.svg", "alt": "虚构的纸雾站登记簿示意", "caption": "纸雾站登记簿示意（虚构）" }
+    },
+    {
+      "id": "TEST-E-LOG",
+      "caseId": "TEST-CASE-A",
+      "title": "【虚构】钟表日志",
+      "type": "虚构测试记录",
+      "body": "日志箱显示由值守员登记改班。交接签收见值守回执。",
+      "origin": "fictional_test",
+      "sourceIds": [
+        "TEST-SRC"
+      ],
+      "phrases": [
+        {
+          "id": "TEST-P-RECEIPT",
+          "text": "值守回执"
+        }
+      ],
+      "carryForward": true,
+      "core": true,
+      "displayNumber": 2,
+      "readingLayout": "side",
+      "figure": { "src": "./assets/test-ledger.svg", "alt": "虚构的纸雾站值守记录示意", "caption": "值守记录示意（虚构）" }
+    },
+    {
+      "id": "TEST-E-RECEIPT",
+      "caseId": "TEST-CASE-A",
+      "title": "【虚构】值守回执",
+      "type": "虚构测试记录",
+      "body": "值守员确认已将改班记录交给接班员。",
+      "origin": "fictional_test",
+      "sourceIds": [
+        "TEST-SRC"
+      ],
+      "phrases": [],
+      "core": true,
+      "displayNumber": 3
+    }
+  ],
+  "cases": [
+    {
+      "id": "TEST-CASE-A",
+      "title": "【虚构】空白班次",
+      "briefing": "虚构测试，核对改班由谁登记、是否完成交接。",
+      "initialEvidenceIds": [
+        "TEST-E-NOTICE"
+      ],
+      "importedEvidenceIds": [],
+      "searchRules": [
+        {
+          "id": "TEST-S-CLOCK",
+          "sourceEvidenceId": "TEST-E-NOTICE",
+          "phraseIds": [
+            "TEST-P-CLOCK"
+          ],
+          "match": "single",
+          "resultEvidenceIds": [
+            "TEST-E-LOG"
+          ],
+          "kind": "core"
+        },
+        {
+          "id": "TEST-S-LIST",
+          "sourceEvidenceId": "TEST-E-NOTICE",
+          "phraseIds": [
+            "TEST-P-CHECKLIST"
+          ],
+          "match": "single",
+          "when": {
+            "allOf": [
+              "TEST-E-LOG"
+            ]
+          },
+          "resultEvidenceIds": [
+            "TEST-E-RECEIPT"
+          ],
+          "kind": "core"
+        },
+        {
+          "id": "TEST-S-RECEIPT",
+          "sourceEvidenceId": "TEST-E-LOG",
+          "phraseIds": [
+            "TEST-P-RECEIPT"
+          ],
+          "match": "single",
+          "resultEvidenceIds": [
+            "TEST-E-RECEIPT"
+          ],
+          "kind": "core"
+        }
+      ],
+      "graph": {
+        "nodes": [
+          {
+            "id": "TEST-NODE-SCHEDULE",
+            "label": "发现改班记录",
+            "placeholder": "登记来源待核实",
+            "revealWhen": { "allOf": ["TEST-E-LOG"] },
+            "readWhen": { "allOf": ["TEST-E-LOG"] }
+          },
+          {
+            "id": "TEST-NODE-RECEIPT",
+            "label": "交接已签收",
+            "revealWhen": {
+              "allOf": [
+                "TEST-E-RECEIPT"
+              ]
+            },
+            "placeholder": "交接结果待核验",
+            "readWhen": {
+              "allOf": [
+                "TEST-E-RECEIPT"
+              ]
+            }
+          }
+        ],
+        "edges": [
+          {
+            "id": "TEST-EDGE-HANDOFF",
+            "from": "TEST-NODE-SCHEDULE",
+            "to": "TEST-NODE-RECEIPT",
+            "label": "登记后交接",
+            "revealWhen": {
+              "allOf": [
+                "TEST-E-LOG",
+                "TEST-E-RECEIPT"
+              ]
+            }
+          }
+        ],
+        "completionHintNodeIds": [
+          "TEST-NODE-SCHEDULE",
+          "TEST-NODE-RECEIPT"
+        ]
+      },
+      "report": {
+        "segments": [
+          {
+            "id": "TEST-SEG-A0",
+            "text": "纸雾站存在一条改班记录。",
+            "selectable": true
+          },
+          {
+            "id": "TEST-SEG-A1",
+            "text": "改班由自动计时器登记。",
+            "selectable": true
+          },
+          {
+            "id": "TEST-SEG-A2",
+            "text": "这条记录未交给接班员。",
+            "selectable": true
+          }
+        ],
+        "checks": [
+          {
+            "id": "TEST-CHECK-A1",
+            "segmentId": "TEST-SEG-A1",
+            "acceptedSets": [
+              [
+                "TEST-E-LOG"
+              ]
+            ],
+            "replacementText": "改班由值守员登记。",
+            "replacementHighlight": "值守员",
+            "figure": { "src": "./assets/test-ledger.svg", "alt": "支撑修订的值守记录示意（虚构）" },
+            "successStory": [
+              {
+                "id": "FW-STORY-1",
+                "speaker": "TRACE",
+                "text": "你已核实是谁登记了改班。接下来，核对换班是否交接。"
+              }
+            ]
+          },
+          {
+            "id": "TEST-CHECK-A2",
+            "segmentId": "TEST-SEG-A2",
+            "acceptedSets": [
+              [
+                "TEST-E-LOG",
+                "TEST-E-RECEIPT"
+              ]
+            ],
+            "replacementText": "值守员登记改班后，接班员已签收。",
+            "replacementHighlight": "接班员已签收",
+            "feedback": {
+              "insufficient": "请分别核对登记与接班两段记录。"
+            },
+            "successStory": [
+              {
+                "id": "FW-STORY-2",
+                "speaker": "TRACE",
+                "text": "改班和交接都有了证据。现在可以查看本案小结。"
+              }
+            ]
+          }
+        ],
+        "requiredCheckIds": [
+          "TEST-CHECK-A1",
+          "TEST-CHECK-A2"
+        ]
+      },
+      "trace": {
+        "dialogues": [
+          {
+            "id": "TEST-D-A-OPEN",
+            "event": "case_entered",
+            "lines": [
+              {
+                "id": "TEST-L-A-OPEN",
+                "speaker": "TRACE",
+                "text": "这是虚构测试案件。先读初始便笺。"
+              }
+            ]
+          },
+          {
+            "id": "TEST-D-A-LOG",
+            "event": "evidence_acquired",
+            "evidenceId": "TEST-E-LOG",
+            "lines": [
+              {
+                "id": "TEST-L-A-LOG",
+                "speaker": "TRACE",
+                "text": "日志已经收录，可以追查交接。"
+              }
+            ]
+          }
+        ],
+        "hintTracks": [
+          {
+            "id": "TEST-H-A-START",
+            "until": {
+              "allOf": [
+                "TEST-E-LOG"
+              ]
+            },
+            "lines": [
+              {
+                "id": "TEST-L-A-H1",
+                "speaker": "TRACE",
+                "text": "先核实登记人。"
+              },
+              {
+                "id": "TEST-L-A-H2",
+                "speaker": "TRACE",
+                "text": "打开初始便笺，检索「钟表记录」。"
+              }
+            ]
+          },
+          {
+            "id": "TEST-H-A-NEXT",
+            "when": {
+              "allOf": [
+                "TEST-E-LOG"
+              ]
+            },
+            "until": {
+              "allOf": [
+                "TEST-E-RECEIPT"
+              ]
+            },
+            "lines": [
+              {
+                "id": "TEST-L-A-H3",
+                "speaker": "TRACE",
+                "text": "试着从日志追查签收记录。"
+              }
+            ]
+          }
+        ],
+        "closureSummary": {
+          "draft": true,
+          "findings": ["日志确认值守员登记了改班，回执确认接班员签收。"],
+          "mechanism": ["登记和签收分别由对应的记录支持。"],
+          "keywords": [{ "label": "登记记录" }, { "label": "交接回执" }]
+        },
+        "summary": [
+          {
+            "id": "FW-SUMMARY",
+            "speaker": "TRACE",
+            "text": "登记记录和交接记录回答的是两个问题。检查报告时，应让每项说法都有对应的证据。"
+          }
+        ]
+      }
+    }
+  ]
+}

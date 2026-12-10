@@ -1,0 +1,292 @@
+import { availableEvidence, canSubmitVerification, currentCase, evidenceList } from "../game.mjs";
+import { boardPanel } from "./board.mjs";
+import { loadingRail, sourceCredit, statusMark } from "./components.mjs";
+import { button, el, number } from "./dom.mjs";
+import { evidenceDocument, machineDocument } from "./report-documents.mjs";
+
+const evidenceMime = "application/x-trace-evidence";
+const databaseKeys = new WeakMap();
+
+export function mark(size = 36) {
+  return el("img", { src: "./assets/trace-placeholder.svg", alt: "", width: size, height: size });
+}
+
+function header(data, state, ui) {
+  const p = state.progress;
+  const verifying = p.mode === "verification";
+  const closed = state.phase === "case-closure";
+  const finished = state.phase === "check-passed" || ui.verifying;
+  const checks = p.hint ?? (ui.failedResult ? null : p.feedback?.message) ?? p.traceQueue[0];
+  const message = ui.verifying ? "正在核验证物…" : closed ? "本案核验完成，报告已修订。" : checks ??
+    (verifying ? "选中表述，再将证物拖入槽位。" : currentCase(data, state).briefing);
+  const tabs = [["调查", "search", !verifying], ["核验", "verification", verifying]];
+  return el("header", { class: "trace-header" },
+    el("div", { class: "trace-anchor" },
+      button(mark(), ui.toggleMenu, {
+        class: "trace-toggle", disabled: finished, "aria-label": "TRACE",
+        "aria-expanded": String(ui.menuOpen), "aria-controls": ui.menuOpen ? "trace-menu" : null, "data-focus": "trace",
+      }),
+      ui.menuOpen ? el("nav", { class: "trace-menu", id: "trace-menu", "aria-label": "TRACE 快捷菜单" },
+        button("提示", () => ui.act({ type: "hint" }), { "data-focus": "trace-hint", disabled: closed }),
+        ...[["设置", "settings"], ["存档", "save"], ["读档", "load"]].map(([name, view]) =>
+          button(name, () => ui.openPanel(view)))) : null),
+    el("p", { class: "trace-message", role: "status", "aria-atomic": "true" }, message),
+    el("nav", { class: "trace-tabs", "aria-label": "终端模式" },
+      ...tabs.map(([label, mode, active]) => button(label, () => ui.act({ type: "mode", mode }), {
+        class: "trace-tab", "aria-pressed": String(active), disabled: finished || closed, "data-focus": mode,
+      }))));
+}
+
+function evidencePanel(data, state, ui) {
+  const p = state.progress;
+  const offered = availableEvidence(data, state);
+  const groups = new Map();
+  for (const item of evidenceList(data, state)) {
+    if (!groups.has(item.caseId)) groups.set(item.caseId, []);
+    groups.get(item.caseId).push(item);
+  }
+  return el("aside", { class: "database-files", "aria-label": "证物栏", "data-scroll": "files" },
+    ...[...groups].map(([caseId, items]) => el("section", { class: "evidence-group" },
+      groups.size > 1 ? el("h2", {}, data.cases.get(caseId).title) : null,
+      ...items.map(item => {
+        const canPresent = p.mode === "verification" && offered.has(item.id);
+        const selected = p.selectedEvidenceId === item.id && p.readerView === "detail";
+        const label = p.read.includes(item.id) ? "已读" : "未读";
+        const row = button([
+          el("span", { class: "file-number" }, number(item)),
+          el("span", { class: "file-copy" }, item.title, el("small", {}, "已收录 · ", label)),
+        ], () => ui.act({ type: "open", id: item.id }), {
+          class: "file", draggable: canPresent ? "true" : "false", "data-evidence-id": item.id,
+          "aria-current": selected ? "true" : null, "data-focus": "file-" + item.id,
+          "aria-describedby": canPresent ? "keyboard-evidence" : null,
+          "aria-keyshortcuts": canPresent ? "1 2 3" : null,
+          ondragstart: event => {
+            if (!event.currentTarget.draggable) return;
+            event.dataTransfer.setData(evidenceMime, item.id);
+            event.dataTransfer.effectAllowed = "copy";
+          },
+          onkeydown: event => {
+            if (!event.currentTarget.draggable || !/^[123]$/.test(event.key) || event.ctrlKey || event.altKey || event.metaKey) return;
+            event.preventDefault();
+            ui.act({ type: "put", id: item.id, slot: Number(event.key) - 1 });
+          },
+        });
+        return row;
+      }))));
+}
+
+function database(data, state, ui, previous) {
+  const p = state.progress;
+  const readerTutorial = ["open", "switch"].includes(ui.tutorial) ? ui.tutorial : null;
+  // Mode and report changes do not invalidate the reader or its scroll containers.
+  const key = JSON.stringify([state.chapterId, state.owned, p.read, p.selectedEvidenceId, p.phraseId,
+    p.readerView, p.results, ui.loading, ui.toast, readerTutorial]);
+  if (previous && databaseKeys.get(previous) === key) {
+    const offered = p.mode === "verification" ? availableEvidence(data, state) : new Set();
+    for (const row of previous.querySelectorAll(".file")) {
+      const canPresent = offered.has(row.dataset.evidenceId);
+      if (canPresent === row.draggable) continue;
+      row.draggable = canPresent;
+      if (canPresent) {
+        row.setAttribute("aria-describedby", "keyboard-evidence");
+        row.setAttribute("aria-keyshortcuts", "1 2 3");
+      } else {
+        row.removeAttribute("aria-describedby");
+        row.removeAttribute("aria-keyshortcuts");
+      }
+    }
+    return previous;
+  }
+  const selected = data.evidence.get(p.selectedEvidenceId);
+  const phrase = selected?.phrases.find(item => item.id === p.phraseId);
+  const results = p.readerView === "results" ? p.results : null;
+  const content = results ? el("div", { class: "results" },
+    ...results.ids.map(id => {
+      const item = data.evidence.get(id);
+      return button([el("span", { class: "file-number" }, number(item)), el("span", {}, item.title),
+        el("span", { class: "result-open" }, "点击查看")], () => ui.act({ type: "open", id }), {
+        class: "result-row", "data-focus": "result-" + id,
+      });
+    }),
+    !results.ids.length || results.message === "这些资料已收录。" ?
+      el("p", { class: "search-note", role: "status" }, results.message) : null)
+    : selected ? evidenceDocument(selected, selected.sourceIds.map(id => data.sources.get(id)), {
+      phraseId: p.phraseId, enabled: availableEvidence(data, state).has(selected.id), act: ui.act,
+    }) : null;
+  const panel = el("section", { class: "database", "aria-label": "数据库", "aria-busy": String(ui.loading) },
+    loadingRail(ui.loading),
+    el("div", { class: "database-tools" },
+      el("span", { class: "database-name" }, "数据库"),
+      el("div", { class: "query-text", "aria-label": "选中的检索短语" }, phrase?.text),
+      button(["检索", el("span", { class: "magnifier", "aria-hidden": "true" })],
+        () => ui.act({ type: "search" }), { class: "search-trigger", disabled: !phrase, "data-focus": "search" })),
+    evidencePanel(data, state, ui),
+    el("div", { class: "database-page" },
+      readerTutorial === "switch" ? tutorialPrompt(ui) : null,
+      el("div", { class: selected && !results ? "reading report-reader" : "reading",
+        "data-scroll": results ? "results" : selected?.id ?? "initial",
+        tabindex: selected || results ? "0" : null, "aria-label": "资料阅读区" }, content),
+      ui.toast ? el("p", { class: "acquired-note feedback-line feedback-inline", role: "status" }, ui.toast) : null,
+      readerTutorial === "open" ? tutorialPrompt(ui) : null));
+  databaseKeys.set(panel, key);
+  return panel;
+}
+
+function slots(data, state, ui) {
+  const p = state.progress;
+  return el("div", { class: "proof" },
+    el("div", { class: "proof-heading" },
+      el("h3", {}, "出示证物"),
+      el("div", { class: "proof-guide", id: "verification-guide" },
+        el("p", {}, "选择待核验报告中存在问题的表述。"),
+        el("p", {}, "将相关证物拖入下方槽位，确认后提交核验。"))),
+    el("p", { class: "visually-hidden", id: "keyboard-evidence" },
+      "聚焦证物列表中的一项，按 1、2 或 3 放入相应的空槽。"),
+    el("ol", { class: "slots", "aria-label": "证物槽", "aria-describedby": "verification-guide" },
+      ...p.slots.map((id, index) => {
+        const item = data.evidence.get(id);
+        const slotNumber = index + 1;
+        return el("li", { class: "slot", "data-slot": slotNumber, "data-filled": String(Boolean(item)),
+          "aria-label": item ? "槽位 " + slotNumber + "，证物 " + number(item) + " " + item.title : "槽位 " + slotNumber + "，空",
+          ondragover: event => {
+            if (id || !event.dataTransfer.types.includes(evidenceMime)) return;
+            event.preventDefault();
+            event.dataTransfer.dropEffect = "copy";
+            event.currentTarget.classList.add("over");
+          },
+          ondragleave: event => event.currentTarget.classList.remove("over"),
+          ondrop: event => {
+            if (!event.dataTransfer.types.includes(evidenceMime)) return;
+            event.preventDefault();
+            event.currentTarget.classList.remove("over");
+            ui.act({ type: "put", id: event.dataTransfer.getData(evidenceMime), slot: index });
+          },
+        },
+        el("span", { class: "slot-number", "aria-hidden": "true" }, item ? number(item) : String(slotNumber)),
+        item ? button(statusMark("error"), () => ui.act({ type: "remove", slot: index }), {
+          class: "remove", "aria-label": "移出槽位 " + slotNumber, "data-focus": "remove-" + index,
+        }) : null);
+      })),
+    !ui.failedResult && p.feedback && p.feedback.code !== "passed" ?
+      el("p", { class: "fail-label", role: "status" }, statusMark("error"), "核验未通过") : null,
+    button("核验证据并修订报告", () => ui.act({ type: "verify" }), {
+      class: "submit", "data-focus": "verify",
+      disabled: !canSubmitVerification(state) || ui.tutorial === "verify",
+    }));
+}
+
+function legacyReportBody(report, progress, ui) {
+  const checks = new Map(report.checks.map(check => [check.segmentId, check]));
+  const passed = new Set(progress.passed.map(item => item.id));
+  return el("div", { class: "statements" }, report.segments.map(segment => {
+    const check = checks.get(segment.id);
+    if (passed.has(check?.id)) return el("p", { class: "statement revised" }, check.replacementText);
+    if (progress.mode !== "verification" || !segment.selectable) return el("p", { class: "statement" }, segment.text);
+    return button(segment.text, () => ui.act({ type: "segment", id: segment.id }), {
+      class: "statement", "aria-pressed": String(progress.selectedSegmentId === segment.id),
+      "data-focus": "segment-" + segment.id,
+    });
+  }));
+}
+
+function reportPanel(data, state, ui) {
+  const p = state.phase === "check-passed" ? { ...state.progress,
+    passed: state.progress.passed.filter(result => result.id !== state.pendingCheckId),
+  } : state.progress;
+  const report = currentCase(data, state).report;
+  const closed = state.phase === "case-closure";
+  const documentLayout = closed || Boolean(report.document);
+  const title = closed ? "报告已修订" : "待核验";
+  return el("section", { class: "report", "aria-label": title },
+    el("h2", { class: "panel-title" }, title),
+    el("div", { class: documentLayout ? "statement-scroll report-reader" : "statement-scroll", "data-scroll": "report",
+      tabindex: closed ? 0 : null, "aria-label": closed ? "修订报告正文" : null },
+      documentLayout ? machineDocument(report, p, ui, closed) : legacyReportBody(report, p, ui),
+      !ui.failedResult && p.feedback && p.feedback.code !== "passed" ?
+        el("p", { class: "report-hint" }, p.feedback.message) : null),
+    !closed && p.mode === "verification" ? slots(data, state, ui) : null);
+}
+
+function verificationLoading() {
+  return [
+    el("section", { class: "report verification-loading-report" }, loadingRail(true)),
+    el("section", { class: "database verification-loading-database" }, loadingRail(true)),
+  ];
+}
+
+function summaryContents(data, trace) {
+  const summary = trace.closureSummary;
+  const section = (title, content) => el("section", { class: "case-summary-section" }, el("h4", {}, title), content);
+  if (summary) {
+    const paragraphs = value => value.map(text => el("p", {}, text));
+    return [
+      section("本案发现", paragraphs(summary.findings)),
+      section("机制观察", paragraphs(summary.mechanism)),
+      section("机制关键词", el("ul", { class: "mechanism-keywords", role: "list" },
+        summary.keywords.map(({ label }) => el("li", {}, label)))),
+    ];
+  }
+  return trace.summary.map(line => {
+    const credits = line.citeInStory ? [...new Set((line.sourceIds ?? [])
+      .map(id => sourceCredit(data.sources.get(id))).filter(Boolean))] : [];
+    return el("div", { class: "case-summary-section" }, el("p", {}, line.text),
+      credits.length ? el("small", { class: "story-source" }, "来源：", credits.join("／")) : null);
+  });
+}
+
+function caseSummary(data, state, ui) {
+  const chapterCase = currentCase(data, state);
+  return el("section", { class: "database case-summary", "aria-labelledby": "case-summary-title" },
+    el("header", { class: "titlebar ui-window-head" },
+      el("span", { class: "window-mark", "aria-hidden": "true" }),
+      el("h2", { id: "case-summary-title" }, "TRACE 案件总结")),
+    el("div", { class: "case-summary-reader report-reader", "data-scroll": "case-summary", tabindex: 0,
+      "aria-label": "案件总结正文" },
+      el("article", { class: "reading-paper" },
+        el("header", { class: "paper-header" }, el("h3", { class: "paper-title" }, chapterCase.title),
+          chapterCase.trace.closureSummary?.draft ?
+            el("p", { class: "case-summary-draft" }, "开发示例 · 总结文案待定") : null),
+        el("div", { class: "case-summary-copy" }, summaryContents(data, chapterCase.trace)))),
+    el("footer", { class: "case-summary-actions" },
+      button("继续剧情", () => ui.act({ type: "advance" }),
+        { class: "small-button ui-button", "data-focus": "continue-story" })));
+}
+
+function tutorialPrompt(ui) {
+  const lines = {
+    open: "点开证物栏里的初始线索。",
+    phrase: "点正文中的高亮词，再点「检索」。",
+    switch: "检索结果会自动进入证物栏。切换到「核验」看看。",
+    verify: "选中表述，将证物拖入空槽。使用键盘时，聚焦证物后按 1、2 或 3。本次演示无需提交。",
+  };
+  return ui.tutorial ? el("aside", { class: "tutorial coach-tip", "data-step": ui.tutorial, role: "status" },
+    el("span", {}, lines[ui.tutorial]),
+    ui.tutorial === "verify" ? button("明白", ui.finishTutorial, { class: "small-button ui-button" }) : null) : null;
+}
+
+export function terminal(data, state, ui, previous) {
+  const closed = state.phase === "case-closure";
+  const investigating = state.progress.mode === "investigation";
+  const view = ui.verifying ? "passed" : closed ? "case-closure" : investigating ? "investigation" : "verification";
+  const toolbar = header(data, state, ui);
+  const left = ui.verifying ? null : el("div", { class: "case-side" },
+    reportPanel(data, state, ui), !closed && investigating ? boardPanel(data, state, ui) : null);
+  const tutorial = state.phase !== "investigation" || ui.verifying ||
+    ["open", "switch"].includes(ui.tutorial) ? null : tutorialPrompt(ui);
+  if (!ui.verifying && previous) {
+    const [oldToolbar, workspace, oldTutorial] = previous.children;
+    previous.dataset.view = view;
+    oldToolbar.replaceWith(toolbar);
+    workspace.firstElementChild.replaceWith(left);
+    const current = workspace.lastElementChild;
+    const next = database(data, state, ui, current);
+    if (next !== current) current.replaceWith(next);
+    oldTutorial?.remove();
+    if (tutorial) previous.append(tutorial);
+    return previous;
+  }
+  const right = ui.verifying ? null : closed ? caseSummary(data, state, ui) : database(data, state, ui);
+  return el("section", { class: "terminal", "aria-label": "调查终端", "data-view": view,
+    "data-reading-size": closed ? ui.readingSize : null },
+    toolbar, el("div", { class: "workspace" }, ui.verifying ? verificationLoading() : [left, right]), tutorial);
+}

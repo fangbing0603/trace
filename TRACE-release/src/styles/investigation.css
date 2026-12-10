@@ -1,0 +1,160 @@
+@import "./ui-foundation.css";
+
+/* Shared terminal styling. View-specific layout remains in game.css and verification.css. */
+.terminal:is([data-view="investigation"], [data-view="verification"], [data-view="passed"], [data-view="case-closure"]) {
+  --panel-inset: clamp(14px, 2.15vw, 32px);
+  --search-size: clamp(70px, 6.15vw, 92px);
+  --ui-tab-size: 30px;
+  --paper: var(--ui-paper);
+  --paper-ink: var(--ui-ink);
+  --paper-active: var(--ui-fog-bright);
+  --rule-paper: var(--ui-card-line);
+  --blue: var(--ui-title);
+  --focus: var(--ui-amber);
+
+  background: #09131e;
+  color: var(--ui-white-ink);
+
+  & .trace-header { grid-template-columns: calc(clamp(57px, 6.1vw, 84px) - 5px) minmax(0, 1fr) auto; }
+  & .trace-message {
+    border: 0;
+    font: 400 clamp(15px, 1.25vw, 18px)/1.4 var(--ui-reading);
+    overflow-wrap: anywhere;
+  }
+  & .trace-tabs { border: 0; padding: 0; background: transparent; }
+  & .trace-tab {
+    width: calc(clamp(75px, 11vw, 166px) + (var(--ui-tip) - 5px) / 2);
+    padding-inline: .45rem;
+  }
+
+  & .trace-toggle {
+    width: 100%;
+    height: 100%;
+  }
+  & .trace-toggle img {
+    content: url("../../assets/ui-signal.svg");
+    width: clamp(25px, 2.5vw, 36px);
+    height: auto;
+  }
+  & .trace-toggle:is(:hover, [aria-expanded="true"]) { background: var(--ui-night); }
+  & .trace-toggle:active { box-shadow: inset 0 2px var(--ui-steel-light); }
+
+  & :is(.report, .board) > .panel-title {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-height: 51px;
+    padding: 0 var(--panel-inset);
+  }
+  & :is(.report > .panel-title, .board > .panel-title, .database-name)::before,
+  & :is(.report > .panel-title, .board > .panel-title, .database-name)::after {
+    content: "";
+    position: absolute;
+    top: calc(50% - 2px);
+    pointer-events: none;
+  }
+  & :is(.report > .panel-title, .board > .panel-title, .database-name)::before { inset-inline-start: 8px; }
+  & :is(.report > .panel-title, .board > .panel-title, .database-name)::after { inset-inline-end: 20px; }
+  & :is(.report, .board, .database) :is(.panel-title, .database-name) { padding-inline-start: max(30px, var(--panel-inset)); }
+
+  & .statement-scroll {
+    padding-top: clamp(14px, 2.3vh, 23px);
+    background-color: color-mix(in srgb, var(--ui-night), var(--ui-steel) 28%);
+    background-image: repeating-linear-gradient(0deg, rgb(191 208 216 / 5%) 0 1px, transparent 1px 8px);
+  }
+  & .report-origin {
+    overflow: hidden;
+    min-width: 0;
+    margin-inline: .75rem 18px;
+    color: var(--ui-fog);
+    font: 13px/1.3 var(--ui-reading);
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  & .statement {
+    background: var(--ui-title);
+    border-color: var(--ui-steel);
+    color: var(--ui-white-ink);
+    font: 16px/1.55 var(--ui-reading);
+  }
+  & .revised { color: var(--ok); border-inline-start-color: var(--ok); }
+
+  & .board-note {
+    text-align: start;
+    padding: 12px 10px 9px;
+    font: 500 15px/1.4 var(--ui-reading);
+  }
+  & .board-note strong { font-weight: 600; }
+  & .board-note[data-node-state="confirmed"]::after {
+    content: "";
+    width: 48%;
+    margin-top: 5px;
+    border-bottom: 1px solid var(--ui-amber-deep);
+  }
+  & .board-note[data-node-state="pending"] {
+    background: var(--ui-title);
+    border: 1px dashed var(--ui-steel-light);
+  }
+  & .board-note .pin {
+    border: 0;
+    background: url("../../assets/ui-pin.svg") center / contain no-repeat;
+  }
+
+  & .board-surface[data-layout="layered"] .board-note {
+    padding: 11px 8px 8px;
+    font: 500 14px/1.25 var(--ui-reading);
+  }
+  & .board-surface[data-layout="layered"] .board-note small {
+    font: 400 13px/1.3 var(--ui-reading);
+    white-space: pre-line;
+  }
+  & .board-note-caption { margin-bottom: 3px; color: var(--ui-subtle); font: 500 11px/1.2 var(--ui-reading); }
+  & .board-note[data-role="start"] { border-inline-start: 3px solid var(--ui-steel); }
+  & .board-note[data-role="conclusion"] {
+    border-inline-start: 3px solid var(--ui-amber-deep);
+    & strong { font-weight: 700; }
+  }
+  & .board-surface[data-layout="layered"] .edge-layer > [data-kind="evidence_association"] {
+    stroke: var(--ui-fog);
+    stroke-dasharray: 2 4;
+  }
+
+  & .database { grid-template-rows: 4px clamp(48px, 6.1vh + 6px, 64px) minmax(0, 1fr); }
+  & .database-page { background: var(--ui-paper); }
+  & .database-name { position: relative; background: none; clip-path: none; }
+  & .query-text {
+    min-height: calc(100% - 16px);
+    align-content: center;
+    margin-inline: 3px calc(var(--search-size) + 6px);
+    padding: 6px 8px;
+    background: var(--ui-fog-bright);
+    color: var(--ui-ink);
+    border: var(--ui-seam) solid var(--ui-steel-light);
+    font: 400 15px/1.35 var(--ui-reading);
+  }
+  & .search-trigger {
+    inset: 8px 3px 8px auto;
+    width: var(--search-size);
+    justify-content: center;
+    padding-inline: 4px;
+  }
+  & .magnifier {
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+    background: currentColor;
+    mask: url("../../assets/ui-search.svg") center / contain no-repeat;
+  }
+  & .magnifier::after { content: none; }
+
+  & .file { border-inline-start: 3px solid transparent; font-family: var(--ui-reading); }
+  & .file-copy { font-size: clamp(13px, 1.07vw, 16px); }
+  & .file-copy small { color: var(--ui-subtle); font: 400 13px/1.35 var(--ui-reading); }
+  & :is(.reading, .database-files) { scrollbar-color: var(--ui-steel) transparent; }
+  & :is(.board-scroll, .statement-scroll) { scrollbar-width: thin; scrollbar-color: var(--ui-steel-light) transparent; }
+  & .result-open { white-space: nowrap; }
+  & :is(.acquired-note, .tutorial) { box-shadow: var(--ui-window-drop); font: 500 16px/1.45 var(--ui-reading); }
+}
+

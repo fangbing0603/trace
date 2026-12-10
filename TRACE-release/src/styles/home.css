@@ -1,0 +1,100 @@
+.home-view {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100svh;
+  overflow: hidden;
+  background: #07121c;
+  container-type: size;
+}
+.home-frame {
+  position: relative;
+  width: min(100cqw, calc(100cqh * 3840 / 2152));
+  aspect-ratio: 3840 / 2152;
+  isolation: isolate;
+}
+.home-background { display: block; width: 100%; height: auto; }
+.home-coordinates {
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: 3840px;
+  height: 2152px;
+  transform: scale(var(--home-scale, 1));
+  transform-origin: left top;
+  visibility: hidden;
+  pointer-events: none;
+}
+.home-coordinates[data-positioned] { visibility: visible; }
+.home-glass, .home-blackout { position: absolute; inset: 0; clip-path: var(--home-glass); }
+.home-glass {
+  background: repeating-linear-gradient(0deg, transparent 0 5px, #16384a26 5px 7px), #0d293e43;
+}
+.home-glass::after { content: ""; position: absolute; inset: 0; background: #315974; opacity: 0; }
+.home-blackout { background: #01060a; opacity: 0; }
+.home-screen, .home-corners {
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: 800px;
+  height: 455px;
+  transform: var(--home-perspective);
+  transform-origin: left top;
+}
+.home-screen { display: grid; justify-items: center; align-content: center; gap: 35px; }
+.home-logo img { display: block; width: 610px; height: auto; }
+.home-corners { color: #a5c7d4; opacity: .67; }
+.home-corners span {
+  position: absolute;
+  width: 29px;
+  height: 24px;
+  border: solid currentColor;
+  border-width: 2px 0 0 2px;
+}
+.home-corners span:nth-child(1) { top: 9px; left: 9px; }
+.home-corners span:nth-child(2) { top: 9px; right: 9px; transform: scaleX(-1); }
+.home-corners span:nth-child(3) { bottom: 9px; right: 9px; transform: scale(-1); }
+.home-corners span:nth-child(4) { bottom: 9px; left: 9px; transform: scaleY(-1); }
+.home-actions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  width: 690px;
+  pointer-events: auto;
+}
+.home-actions button {
+  position: relative;
+  min-height: 70px;
+  color: var(--ui-fog-bright);
+  font: 39px/1.15 var(--pixel);
+  white-space: nowrap;
+  transition: color 140ms ease;
+}
+.home-actions button:first-child { color: var(--ui-cream); }
+.home-actions button::after {
+  content: "";
+  position: absolute;
+  inset: auto 17% 9px;
+  height: 2px;
+  background: currentColor;
+  opacity: 0;
+  transition: opacity 140ms ease;
+}
+.home-actions button:is(:hover, :focus-visible):not(:disabled) { color: var(--ui-cream); }
+.home-actions button:is(:hover, :focus-visible):not(:disabled)::after { opacity: .88; }
+.home-actions button:focus-visible { outline: 2px solid var(--ui-steel-light); outline-offset: -2px; }
+.home-actions button:active:not(:disabled) { color: #fff1c6; background: #a7cde31a; }
+.home-actions button:disabled { color: #7792a5; opacity: .67; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .home-view[data-boot] .home-blackout { animation: home-power 500ms ease-out both; }
+  .home-view[data-boot] :is(.home-logo, .home-corners) { animation: home-arrive 420ms 180ms ease-out both; }
+  .home-view[data-boot] .home-actions { animation: home-arrive 360ms 360ms ease-out both; }
+  .home-view:not([data-boot], :focus-within, :has(+ dialog[open])) .home-glass::after {
+    animation: home-idle 12s ease-in-out infinite;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-actions button, .home-actions button::after { transition: none; }
+}
+@keyframes home-power { from { opacity: 1; } to { opacity: 0; } }
+@keyframes home-arrive { from { opacity: 0; } to { opacity: 1; } }
+@keyframes home-idle { 0%, 100% { opacity: 0; } 52% { opacity: .045; } }

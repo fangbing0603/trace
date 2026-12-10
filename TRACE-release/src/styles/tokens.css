@@ -1,0 +1,38 @@
+@font-face {
+  font-family: "Trace Pixel";
+  src: url("../../assets/font/fusion-pixel-12px-proportional-latin.otf.woff2") format("woff2");
+  font-display: swap;
+  unicode-range: U+0-024F;
+}
+@font-face {
+  font-family: "Trace Pixel";
+  src: url("../../assets/font/fusion-pixel-12px-proportional-zh_hans.otf.woff2") format("woff2");
+  font-display: swap;
+  unicode-range: U+0250-10FFFF;
+}
+:root {
+  --room: #101927;
+  --frame: #192c42;
+  --board: #132338;
+  --beam: #627c90;
+  --selector: #243b51;
+  --tab-on: #375a74;
+  --blue: #253e58;
+  --ink: #e2ebeb;
+  --color-off: #a7b9c1;
+  --focus: #e9d098;
+  --error: #ef9c91;
+  --ok: #bbdcc5;
+  --ok-paper: #386651;
+  --paper: #dfe6e6;
+  --files: #d0dadf;
+  --paper-ink: #172b39;
+  --paper-muted: #465b65;
+  --rule-paper: #9baeb7;
+  --paper-active: #b9cbd1;
+  --keyword: #e9dfb0;
+  --keyword-on: #edce87;
+  --dialog: #d0dce1;
+  --body: "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+  --pixel: "Trace Pixel", "Microsoft YaHei", system-ui, sans-serif;
+}
