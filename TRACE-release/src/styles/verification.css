@@ -1,5 +1,15 @@
 /* Verification-only parts used by the terminal and the component preview. */
 .verification-status { inset-block-start: 0; }
+.case-side.mode-transition { position: relative; overflow: hidden; overflow: clip; }
+.mode-transition > .board { overflow: hidden; }
+.mode-transition > .report { overflow: hidden; }
+.mode-transition > .report > .proof { min-height: 0; overflow: hidden; }
+.mode-outgoing-proof {
+  position: absolute;
+  inset-inline: var(--ui-frame-lining);
+  pointer-events: none;
+  background: var(--ui-night);
+}
 :is([data-ui-preview], .terminal:is([data-view="verification"], [data-view="passed"])) {
   --proof-inset: clamp(12px, 2.15vw, 32px);
   --proof-strength: #9eb8c8;

@@ -8,7 +8,7 @@ const evidenceMime = "application/x-trace-evidence";
 const databaseKeys = new WeakMap();
 
 export function mark(size = 36) {
-  return el("img", { src: "./assets/trace-placeholder.svg", alt: "", width: size, height: size });
+  return el("img", { src: "./assets/trace-assistant-a.svg", alt: "", width: size, height: size });
 }
 
 function header(data, state, ui) {
@@ -264,6 +264,55 @@ function tutorialPrompt(ui) {
     ui.tutorial === "verify" ? button("明白", ui.finishTutorial, { class: "small-button ui-button" }) : null) : null;
 }
 
+function modeMetrics(side) {
+  const report = side.querySelector(".report");
+  const board = side.querySelector(".board");
+  const proof = report.querySelector(".proof");
+  const reportBox = report.getBoundingClientRect();
+  const boardBox = board?.getBoundingClientRect();
+  const height = reportBox.height;
+  return { height, board, boardHeight: boardBox?.height ?? 0, proofHeight: proof?.getBoundingClientRect().height ?? 0,
+    gap: boardBox ? Math.max(0, boardBox.top - reportBox.bottom) : 0,
+    proof, proofTop: proof ? proof.getBoundingClientRect().top - reportBox.top : 0 };
+}
+
+function animateMode(left, before, after, toVerification, motion) {
+  const duration = 400;
+  const timing = { duration, easing: "ease-in-out", fill: "both" };
+  const track = ({ height, boardHeight }) => `${height}px ${boardHeight}px`;
+  const temporary = toVerification ? before.board : before.proof;
+  if (temporary) {
+    temporary.inert = true;
+    temporary.setAttribute("aria-hidden", "true");
+    left.append(temporary);
+    if (!toVerification) {
+      temporary.classList.add("mode-outgoing-proof");
+      temporary.style.top = `${before.proofTop}px`;
+    }
+  }
+  left.classList.add("mode-transition");
+  const layout = left.animate({ gridTemplateRows: [track(before), track(after)],
+    rowGap: [`${before.gap}px`, `${after.gap}px`] }, timing);
+  const board = toVerification ? before.board : after.board;
+  const fadeBoard = board?.animate(toVerification ? { opacity: [1, 0], translate: ["0 0", "0 9px"] } :
+    { opacity: [0, 1], translate: ["0 9px", "0 0"] }, timing);
+  const fadeProof = toVerification
+    ? after.proof?.animate({ opacity: [0, 0, 1],
+      maxHeight: ["0px", "0px", `${after.proofHeight}px`], offset: [0, .35, 1] }, timing)
+    : temporary?.animate({ opacity: [1, 0] }, { ...timing, duration: 155 });
+  const finish = () => {
+    motion.removeEventListener("change", onMotionPreference);
+    layout.onfinish = layout.oncancel = null;
+    [layout, fadeBoard, fadeProof].forEach(animation => animation?.cancel());
+    temporary?.remove();
+    left.classList.remove("mode-transition");
+  };
+  const onMotionPreference = event => { if (event.matches) finish(); };
+  motion.addEventListener("change", onMotionPreference);
+  layout.onfinish = finish;
+  layout.oncancel = finish;
+}
+
 export function terminal(data, state, ui, previous) {
   const closed = state.phase === "case-closure";
   const investigating = state.progress.mode === "investigation";
@@ -275,9 +324,14 @@ export function terminal(data, state, ui, previous) {
     ["open", "switch"].includes(ui.tutorial) ? null : tutorialPrompt(ui);
   if (!ui.verifying && previous) {
     const [oldToolbar, workspace, oldTutorial] = previous.children;
+    const beforeView = previous.dataset.view;
+    const switching = ["investigation", "verification"].includes(beforeView) && beforeView !== view &&
+      !closed && !ui.motion.matches && typeof left.animate === "function";
+    const before = switching ? modeMetrics(workspace.firstElementChild) : null;
     previous.dataset.view = view;
     oldToolbar.replaceWith(toolbar);
     workspace.firstElementChild.replaceWith(left);
+    if (switching) animateMode(left, before, modeMetrics(left), !investigating, ui.motion);
     const current = workspace.lastElementChild;
     const next = database(data, state, ui, current);
     if (next !== current) current.replaceWith(next);

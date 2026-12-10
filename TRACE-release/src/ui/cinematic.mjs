@@ -53,7 +53,7 @@ function monitorContent(data, chapter, screen, entry = false, progress) {
     content = el("div", { class: "station-sign", "data-entrance": entry },
       el("strong", {}, station[0]), el("small", {}, station[1]));
   } else if (screen === "trace") {
-    content = el("img", { class: "monitor-trace", src: "./assets/trace-placeholder.svg", alt: "TRACE" });
+    content = el("img", { class: "monitor-trace", src: "./assets/trace-assistant-a.svg", alt: "TRACE" });
   } else if (screen === "files") {
     content = el("ul", { class: "monitor-files", "aria-label": "待复核机器报告" },
       data.pack.chapters.filter(item => item.kind === "case").map((item, index) => {
@@ -86,7 +86,6 @@ function monitorContent(data, chapter, screen, entry = false, progress) {
 function backdrop(data, chapter, background, screen, entry, progress) {
   return el("div", { class: "cinematic-backdrop", "data-background": background },
     el("img", { class: "cinematic-background", src: stationImage, alt: "", draggable: "false" }),
-    el("div", { class: "cinematic-shade", "aria-hidden": "true" }),
     el("div", { class: "story-monitor", "data-screen": screen }, monitorContent(data, chapter, screen, entry, progress)));
 }
 

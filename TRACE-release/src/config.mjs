@@ -304,9 +304,7 @@ export function compilePack(pack) {
 }
 
 export async function loadPack() {
-  const useTestPack = new URLSearchParams(globalThis.location?.search).get("pack") === "test";
-  const filename = useTestPack ? "trace-test.pack.json" : "trace-case01.pack.json";
-  const response = await fetch(new URL(`../cases/${filename}`, import.meta.url));
+  const response = await fetch(new URL("../cases/trace-case01.pack.json", import.meta.url));
   if (!response.ok) throw new Error(`读取案件配置失败（HTTP ${response.status}）。`);
   return compilePack(await response.json());
 }

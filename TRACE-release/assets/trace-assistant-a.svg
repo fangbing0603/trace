@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>TRACE 连续脉冲 · 精修版</title>
+  <path id="ring" fill="none" stroke="#b8d3e2" stroke-width="3"
+    d="M24 6h16v2h6v4h6v6h4v6h2v16h-2v6h-4v6h-6v4h-6v2H24v-2h-6v-4h-6v-6H8v-6H6V24h2v-6h4v-6h6V8h6z"/>
+  <path id="signal" fill="none" stroke="#e0f2fa" stroke-width="3.75"
+    d="M13 32h10l5-9 6 18 6-9h11"/>
+</svg>

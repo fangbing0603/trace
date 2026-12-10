@@ -32,7 +32,7 @@ export function homeMenu(actions, animate) {
     button("设置", () => actions.openPanel("settings"), { "data-focus": "settings" }),
     resume);
   const coordinates = el("div", { class: "home-coordinates" },
-    el("div", { class: "home-glass", "aria-hidden": "true" }),
+    el("div", { class: "home-glass", "aria-hidden": "true" }, el("span", { class: "home-flicker" })),
     el("div", { class: "home-corners", "aria-hidden": "true" },
       ...Array.from({ length: 4 }, () => el("span"))),
     el("div", { class: "home-screen" },

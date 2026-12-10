@@ -54,7 +54,7 @@
 
 /* The image and the screen use a single plane with the source image's 2912 × 1632 aspect ratio. */
 .cinematic-backdrop {
-  --scene-dim: 30%;
+  --scene-brightness: .65;
   --monitor-fade-out: 160ms;
   --monitor-fade-in: 340ms;
   --monitor-load-time: 350ms;
@@ -72,16 +72,7 @@
   aspect-ratio: 2912 / 1632;
   pointer-events: none;
 }
-.cinematic-background { display: block; width: 100%; height: 100%; }
-.cinematic-shade {
-  position: absolute;
-  inset: 0;
-  background: rgb(0 0 0 / var(--scene-dim, 30%));
-  clip-path: polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0,
-    var(--monitor-x) var(--monitor-y), var(--monitor-right) var(--monitor-y),
-    var(--monitor-right) var(--monitor-bottom), var(--monitor-x) var(--monitor-bottom),
-    var(--monitor-x) var(--monitor-y), 0 0);
-}
+.cinematic-background { display: block; width: 100%; height: 100%; filter: brightness(var(--scene-brightness)); }
 .story-monitor {
   position: absolute;
   inset: var(--monitor-y) auto auto var(--monitor-x);

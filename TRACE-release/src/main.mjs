@@ -434,7 +434,7 @@ function startApp(data) {
     }
     else if (["investigation", "check-passed", "case-closure"].includes(phase)) screen = terminal(data, state, {
       ...actions, menuOpen, loading: busy === "database", verifying: busy === "result", failedResult, toast,
-      tutorial: tutorialDone ? null : tutorial, newNodes, newEdges,
+      tutorial: tutorialDone ? null : tutorial, newNodes, newEdges, motion: reduced,
       readingSize: preferences.size,
     }, phase === "investigation" && lastPhase === phase && game === lastGame &&
       root.firstElementChild?.dataset.view !== "passed" ? root.firstElementChild : null);

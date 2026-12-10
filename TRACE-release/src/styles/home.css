@@ -13,7 +13,7 @@
   aspect-ratio: 3840 / 2152;
   isolation: isolate;
 }
-.home-background { display: block; width: 100%; height: auto; }
+.home-background { display: block; width: 100%; height: auto; filter: brightness(.8); }
 .home-coordinates {
   position: absolute;
   inset: 0 auto auto 0;
@@ -29,7 +29,7 @@
 .home-glass {
   background: repeating-linear-gradient(0deg, transparent 0 5px, #16384a26 5px 7px), #0d293e43;
 }
-.home-glass::after { content: ""; position: absolute; inset: 0; background: #315974; opacity: 0; }
+.home-flicker { position: absolute; inset: 0; background: #618da6; opacity: 0; }
 .home-blackout { background: #01060a; opacity: 0; }
 .home-screen, .home-corners {
   position: absolute;
@@ -88,8 +88,9 @@
   .home-view[data-boot] .home-blackout { animation: home-power 500ms ease-out both; }
   .home-view[data-boot] :is(.home-logo, .home-corners) { animation: home-arrive 420ms 180ms ease-out both; }
   .home-view[data-boot] .home-actions { animation: home-arrive 360ms 360ms ease-out both; }
-  .home-view:not([data-boot], :focus-within, :has(+ dialog[open])) .home-glass::after {
-    animation: home-idle 12s ease-in-out infinite;
+  .home-view:not([data-boot]) .home-logo img { animation: home-logo-breathe 11s ease-in-out infinite; }
+  .home-view:not([data-boot], :focus-within, :has(+ dialog[open])) .home-flicker {
+    animation: home-flicker 39s linear infinite;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -97,4 +98,12 @@
 }
 @keyframes home-power { from { opacity: 1; } to { opacity: 0; } }
 @keyframes home-arrive { from { opacity: 0; } to { opacity: 1; } }
-@keyframes home-idle { 0%, 100% { opacity: 0; } 52% { opacity: .045; } }
+@keyframes home-logo-breathe { 0%, 100% { filter: none; } 50% { filter: brightness(1.045); } }
+/* Widely spaced, uneven pulses on the glass layer only. */
+@keyframes home-flicker {
+  0%, 17%, 17.65%, 39%, 39.55%, 72%, 72.8%, 87%, 87.5%, 100% { opacity: 0; }
+  17.25% { opacity: .045; }
+  39.25% { opacity: .025; }
+  72.3% { opacity: .055; }
+  87.2% { opacity: .035; }
+}
