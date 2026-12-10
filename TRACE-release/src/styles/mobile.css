@@ -1,0 +1,108 @@
+.touch-proof-guide, .touch-place { display: none; }
+#rotate-guide[open] {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 15px;
+  position: fixed;
+  inset: 0;
+  margin: 0;
+  width: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  padding: max(20px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right))
+    max(20px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
+  border: 0;
+  color: var(--ui-white-ink);
+  background: var(--ui-ink);
+  text-align: center;
+  font: 22px/1.5 var(--ui-font);
+}
+#rotate-guide::backdrop { background: var(--ui-ink); }
+.rotate-phone { color: var(--ui-fog); }
+@media (orientation: portrait) and (pointer: coarse) and (max-width: 700px) {
+  /* A game dialog may finish opening while the orientation guide is on top. */
+  #app { display: none; }
+}
+
+@media (orientation: landscape) and (pointer: coarse) and (max-height: 600px) {
+  .app {
+    --landscape-height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    min-height: 100dvh;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right)
+      env(safe-area-inset-bottom) env(safe-area-inset-left);
+    background: var(--ui-ink);
+  }
+  .app > :is(.home-view, .cinematic, .case-title-scene) { height: var(--landscape-height); min-height: 0; }
+  .app button { touch-action: manipulation; }
+  .home-actions button { min-height: 96px; font-size: 48px; }
+  .cinematic { --scene-gutter: 12px; --scene-button-height: 34px; --scene-button-size: 16px; --scene-copy-size: 16px; }
+  .cinematic-backdrop { width: min(100%, calc(var(--landscape-height) * 2912 / 1632)); }
+  .cinematic-dialogue { min-height: 112px; padding-block: 9px 7px; }
+  .cinematic-copy { max-height: 26dvh; }
+  .cinematic-controls { padding-block-start: 5px; }
+
+  .terminal[data-view] {
+    --gutter: 8px;
+    width: 100%;
+    min-width: 0;
+    height: var(--landscape-height);
+    min-height: 282px;
+    grid-template-rows: 42px minmax(0, 1fr);
+    gap: 6px;
+    padding: 5px 8px 7px;
+  }
+  .terminal[data-view] .trace-header { grid-template-columns: 45px minmax(0, 1fr) auto; }
+  .terminal[data-view] :is(.trace-anchor, .trace-message, .trace-tab) { margin-block: 3px; }
+  .terminal[data-view] .trace-toggle img { width: 27px; }
+  .terminal[data-view] .trace-message { font-size: 13px; }
+  .terminal[data-view] .trace-tab { width: 67px; font-size: 18px; }
+  .terminal[data-view] .case-side { gap: 7px; }
+  .terminal[data-view] .database { grid-template: 3px 36px minmax(0, 1fr) / clamp(76px, 13vw, 112px) minmax(0, 1fr); }
+  .terminal[data-view] :is(.report, .board) > .panel-title,
+  .terminal[data-view] .database-name { min-height: 26px; padding-block: 3px; font-size: 16px; }
+  .terminal[data-view] .query-text { padding-inline: 5px 64px; font-size: 14px; }
+  .terminal[data-view] .search-trigger { font-size: 15px; padding-inline: 5px; gap: 3px; }
+  .terminal[data-view] .file { min-height: 38px; padding: 5px 4px; gap: 4px; }
+  .terminal[data-view] .file-number { font-size: 16px; }
+  .terminal[data-view] .file-copy, .terminal[data-view] .file-copy small { font-size: 12px; }
+  .terminal[data-view] .statement-scroll { padding: 3px; }
+  .terminal[data-view] .reading-paper {
+    width: calc(100% - 8px);
+    margin-block: 4px;
+    padding: 8px;
+    font-size: 15px;
+  }
+  .terminal[data-view] .paper-header { padding-block-end: 5px; margin-block-end: 7px; }
+  .terminal[data-view] .paper-header .paper-title { font-size: 18px; }
+  .terminal[data-view] .archive-note { margin-block-start: 8px; }
+  .terminal[data-view] .tutorial { font-size: 12px; padding: 6px 8px; }
+  .terminal .database-page > .tutorial[data-step="open"] { inset-block-start: auto; bottom: 6px; }
+
+  .terminal[data-view="verification"] .proof { --proof-inset: 8px; padding-block-end: 5px; }
+  .terminal[data-view="verification"] .proof-heading { padding-block-start: 3px; gap: 0 6px; }
+  .terminal[data-view="verification"] .proof-heading h3 { font-size: 16px; }
+  .terminal[data-view="verification"] .proof-guide { font-size: 11px; }
+  .terminal[data-view="verification"] .slots { margin-block-start: 4px; gap: 5px; }
+  .terminal[data-view="verification"] .proof .slot { height: 38px; }
+  .terminal[data-view="verification"] .slot-number { font-size: 19px; }
+  .terminal[data-view="verification"] .submit { min-height: 34px; font-size: 16px; margin-block-start: 4px; padding: 3px; }
+  .terminal[data-view="verification"] .fail-label { margin-block-start: 3px; font-size: 13px; }
+  .drag-proof-guide { display: none; }
+  .touch-proof-guide { display: block; }
+  .slot:has(.touch-place) .slot-number { visibility: hidden; }
+  .touch-place {
+    display: grid;
+    position: absolute;
+    inset: 0;
+    place-items: center;
+    color: var(--ui-cream);
+    font: 16px/1 var(--ui-font);
+  }
+  .touch-place:active { background: var(--ui-steel); }
+
+  .app dialog { max-height: calc(var(--landscape-height) - 12px); }
+  .app .system-dialog { max-width: calc(100% - env(safe-area-inset-left) - env(safe-area-inset-right) - 16px); }
+  .app .dialog-corner-close { min-width: 33px; min-height: 33px; }
+}

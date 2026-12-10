@@ -2,7 +2,7 @@
 <html lang="zh-CN" data-ui-game>
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="description" content="TRACE：未完成的共识 · 虚构案件基础联调">
   <link rel="icon" href="./assets/trace-assistant-a.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./src/styles/tokens.css">
@@ -13,11 +13,21 @@
   <link rel="stylesheet" href="./src/styles/report-documents.css">
   <link rel="stylesheet" href="./src/styles/cinematic.css">
   <link rel="stylesheet" href="./src/styles/home.css">
+  <link rel="stylesheet" href="./src/styles/mobile.css">
   <script src="./src/ui/mark-icons.js" defer></script>
   <title>TRACE：未完成的共识</title>
 </head>
 <body>
   <main id="app" class="app"><p role="status">正在读取案件配置…</p></main>
+  <dialog id="rotate-guide" aria-labelledby="rotate-title">
+    <img src="./assets/trace-assistant-a.svg" width="64" height="64" alt="">
+    <svg class="rotate-phone" viewBox="0 0 64 64" width="64" height="64" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+      <rect x="14" y="15" width="24" height="39" rx="2" transform="rotate(-34 26 35)"/>
+      <path d="M35 12c9 1 15 7 16 16m-5-4 5 5 5-5"/>
+    </svg>
+    <p id="rotate-title">请旋转手机进行游玩</p>
+  </dialog>
+  <script type="module" src="./src/ui/mobile.mjs"></script>
   <script type="module" src="./src/main.mjs"></script>
 </body>
 </html>

@@ -134,12 +134,15 @@ function database(data, state, ui, previous) {
 
 function slots(data, state, ui) {
   const p = state.progress;
+  const selected = p.readerView === "detail" && p.selectedEvidenceId;
+  const canTapPlace = selected && availableEvidence(data, state).has(selected) && !p.slots.includes(selected);
   return el("div", { class: "proof" },
     el("div", { class: "proof-heading" },
       el("h3", {}, "出示证物"),
       el("div", { class: "proof-guide", id: "verification-guide" },
         el("p", {}, "选择待核验报告中存在问题的表述。"),
-        el("p", {}, "将相关证物拖入下方槽位，确认后提交核验。"))),
+        el("p", { class: "drag-proof-guide" }, "将相关证物拖入下方槽位，确认后提交核验。"),
+        el("p", { class: "touch-proof-guide" }, "先点证物，再点空槽放入。"))),
     el("p", { class: "visually-hidden", id: "keyboard-evidence" },
       "聚焦证物列表中的一项，按 1、2 或 3 放入相应的空槽。"),
     el("ol", { class: "slots", "aria-label": "证物槽", "aria-describedby": "verification-guide" },
@@ -165,6 +168,8 @@ function slots(data, state, ui) {
         el("span", { class: "slot-number", "aria-hidden": "true" }, item ? number(item) : String(slotNumber)),
         item ? button(statusMark("error"), () => ui.act({ type: "remove", slot: index }), {
           class: "remove", "aria-label": "移出槽位 " + slotNumber, "data-focus": "remove-" + index,
+        }) : canTapPlace ? button("放入", () => ui.act({ type: "put", id: selected, slot: index }), {
+          class: "touch-place", "aria-label": "将选中证物放入槽位 " + slotNumber,
         }) : null);
       })),
     !ui.failedResult && p.feedback && p.feedback.code !== "passed" ?
