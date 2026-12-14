@@ -2,10 +2,17 @@ import { availableEvidence, canSubmitVerification, currentCase, evidenceList } f
 import { boardPanel } from "./board.mjs";
 import { loadingRail, sourceCredit, statusMark } from "./components.mjs";
 import { button, el, number } from "./dom.mjs";
+import { attachLibrary, libraryEntry, stopLibrary, updateLibrary } from "./library-panel.mjs";
 import { evidenceDocument, machineDocument } from "./report-documents.mjs";
 
 const evidenceMime = "application/x-trace-evidence";
 const databaseKeys = new WeakMap();
+const modeTransitions = new WeakMap();
+
+export function stopTerminalMotion(screen) {
+  modeTransitions.get(screen?.querySelector(".case-side"))?.();
+  stopLibrary(screen?.querySelector(".library-database"));
+}
 
 export function mark(size = 36) {
   return el("img", { src: "./assets/trace-assistant-a.svg", alt: "", width: size, height: size });
@@ -17,7 +24,10 @@ function header(data, state, ui) {
   const closed = state.phase === "case-closure";
   const finished = state.phase === "check-passed" || ui.verifying;
   const checks = p.hint ?? (ui.failedResult ? null : p.feedback?.message) ?? p.traceQueue[0];
-  const message = ui.verifying ? "正在核验证物…" : closed ? "本案核验完成，报告已修订。" : checks ??
+  const archived = data.library?.archives.some(item => item.chapterId === state.chapterId &&
+    state.library.archivesUnlocked.includes(item.id));
+  const closedMessage = "本案核验完成，报告已修订。" + (archived ? "机制档案已收录，点击「TRACE 案件总结」查阅。" : "");
+  const message = ui.verifying ? "正在核验证物…" : closed ? closedMessage : checks ??
     (verifying ? "选中表述，再将证物拖入槽位。" : currentCase(data, state).briefing);
   const tabs = [["调查", "search", !verifying], ["核验", "verification", verifying]];
   return el("header", { class: "trace-header" },
@@ -58,6 +68,7 @@ function evidencePanel(data, state, ui) {
         ], () => ui.act({ type: "open", id: item.id }), {
           class: "file", draggable: canPresent ? "true" : "false", "data-evidence-id": item.id,
           "aria-current": selected ? "true" : null, "data-focus": "file-" + item.id,
+          "data-arrival": ui.newEvidence.has(item.id) ? "evidence" : null,
           "aria-describedby": canPresent ? "keyboard-evidence" : null,
           "aria-keyshortcuts": canPresent ? "1 2 3" : null,
           ondragstart: event => {
@@ -77,11 +88,11 @@ function evidencePanel(data, state, ui) {
 
 function database(data, state, ui, previous) {
   const p = state.progress;
-  const readerTutorial = ["open", "switch"].includes(ui.tutorial) ? ui.tutorial : null;
   // Mode and report changes do not invalidate the reader or its scroll containers.
   const key = JSON.stringify([state.chapterId, state.owned, p.read, p.selectedEvidenceId, p.phraseId,
-    p.readerView, p.results, ui.loading, ui.toast, readerTutorial]);
+    p.readerView, p.results, ui.loading, ui.toast]);
   if (previous && databaseKeys.get(previous) === key) {
+    updateLibrary(previous, state);
     const offered = p.mode === "verification" ? availableEvidence(data, state) : new Set();
     for (const row of previous.querySelectorAll(".file")) {
       const canPresent = offered.has(row.dataset.evidenceId);
@@ -116,18 +127,24 @@ function database(data, state, ui, previous) {
   const panel = el("section", { class: "database", "aria-label": "数据库", "aria-busy": String(ui.loading) },
     loadingRail(ui.loading),
     el("div", { class: "database-tools" },
-      el("span", { class: "database-name" }, "数据库"),
+      data.library ? libraryEntry("数据库", {
+        class: "database-name library-database-entry", disabled: ui.loading, "aria-label": "数据库，打开辅助资料库",
+      }) : el("span", { class: "database-name" }, "数据库"),
       el("div", { class: "query-text", "aria-label": "选中的检索短语" }, phrase?.text),
       button(["检索", el("span", { class: "magnifier", "aria-hidden": "true" })],
-        () => ui.act({ type: "search" }), { class: "search-trigger", disabled: !phrase, "data-focus": "search" })),
+        () => ui.act({ type: "search" }), { class: "search-trigger", disabled: !phrase || ui.loading, "data-focus": "search" })),
     evidencePanel(data, state, ui),
     el("div", { class: "database-page" },
-      readerTutorial === "switch" ? tutorialPrompt(ui) : null,
       el("div", { class: selected && !results ? "reading report-reader" : "reading",
+        "data-arrival": ui.readerChanged ? "reader" : null,
         "data-scroll": results ? "results" : selected?.id ?? "initial",
         tabindex: selected || results ? "0" : null, "aria-label": "资料阅读区" }, content),
-      ui.toast ? el("p", { class: "acquired-note feedback-line feedback-inline", role: "status" }, ui.toast) : null,
-      readerTutorial === "open" ? tutorialPrompt(ui) : null));
+      ui.toast ? el("p", { class: "acquired-note feedback-line feedback-inline", role: "status",
+        "data-arrival": ui.newEvidence.size ? "toast" : null }, ui.toast) : null));
+  if (data.library) {
+    stopLibrary(previous);
+    attachLibrary(panel, data, state, ui, previous);
+  }
   databaseKeys.set(panel, key);
   return panel;
 }
@@ -176,7 +193,7 @@ function slots(data, state, ui) {
       el("p", { class: "fail-label", role: "status" }, statusMark("error"), "核验未通过") : null,
     button("核验证据并修订报告", () => ui.act({ type: "verify" }), {
       class: "submit", "data-focus": "verify",
-      disabled: !canSubmitVerification(state) || ui.tutorial === "verify",
+      disabled: !canSubmitVerification(state) || ui.tutorialActive,
     }));
 }
 
@@ -241,10 +258,12 @@ function summaryContents(data, trace) {
 
 function caseSummary(data, state, ui) {
   const chapterCase = currentCase(data, state);
-  return el("section", { class: "database case-summary", "aria-labelledby": "case-summary-title" },
+  const panel = el("section", { class: "database case-summary", "aria-labelledby": "case-summary-title" },
     el("header", { class: "titlebar ui-window-head" },
       el("span", { class: "window-mark", "aria-hidden": "true" }),
-      el("h2", { id: "case-summary-title" }, "TRACE 案件总结")),
+      el("h2", { id: "case-summary-title" }, data.library ? libraryEntry("TRACE 案件总结", {
+        class: "summary-library-entry", "aria-label": "TRACE 案件总结，打开辅助资料库",
+      }) : "TRACE 案件总结")),
     el("div", { class: "case-summary-reader report-reader", "data-scroll": "case-summary", tabindex: 0,
       "aria-label": "案件总结正文" },
       el("article", { class: "reading-paper" },
@@ -255,20 +274,8 @@ function caseSummary(data, state, ui) {
     el("footer", { class: "case-summary-actions" },
       button("继续剧情", () => ui.act({ type: "advance" }),
         { class: "small-button ui-button", "data-focus": "continue-story" })));
-}
-
-function tutorialPrompt(ui) {
-  const lines = {
-    open: "点开证物栏里的初始线索。",
-    phrase: "点正文中的高亮词，再点「检索」。",
-    switch: "检索结果会自动进入证物栏。切换到「核验」看看。",
-    verify: "选中表述，将证物拖入空槽。使用键盘时，聚焦证物后按 1、2 或 3。本次演示无需提交。",
-  };
-  return ui.tutorial ? el("aside", { class: "tutorial coach-tip", "data-step": ui.tutorial, role: "status" },
-    el("span", {}, ui.tutorialCopy?.[ui.tutorial] ?? lines[ui.tutorial]),
-    ["verify", "helpers"].includes(ui.tutorial) ? button("明白", ui.finishTutorial, {
-      class: "small-button ui-button", "data-focus": "tutorial-confirm",
-    }) : null) : null;
+  if (data.library) attachLibrary(panel, data, state, ui);
+  return panel;
 }
 
 function modeMetrics(side) {
@@ -309,6 +316,7 @@ function animateMode(left, before, after, toVerification, motion) {
     : temporary?.animate({ opacity: [1, 0] }, { ...timing, duration: 155 });
   const finish = () => {
     motion.removeEventListener("change", onMotionPreference);
+    modeTransitions.delete(left);
     layout.onfinish = layout.oncancel = null;
     [layout, fadeBoard, fadeProof].forEach(animation => animation?.cancel());
     temporary?.remove();
@@ -316,6 +324,7 @@ function animateMode(left, before, after, toVerification, motion) {
   };
   const onMotionPreference = event => { if (event.matches) finish(); };
   motion.addEventListener("change", onMotionPreference);
+  modeTransitions.set(left, finish);
   layout.onfinish = finish;
   layout.oncancel = finish;
 }
@@ -327,27 +336,29 @@ export function terminal(data, state, ui, previous) {
   const toolbar = header(data, state, ui);
   const left = ui.verifying ? null : el("div", { class: "case-side" },
     reportPanel(data, state, ui), !closed && investigating ? boardPanel(data, state, ui) : null);
-  const tutorial = state.phase !== "investigation" || ui.verifying ||
-    ["open", "switch"].includes(ui.tutorial) ? null : tutorialPrompt(ui);
   if (!ui.verifying && previous) {
-    const [oldToolbar, workspace, oldTutorial] = previous.children;
+    const [oldToolbar, workspace] = previous.children;
     const beforeView = previous.dataset.view;
     const switching = ["investigation", "verification"].includes(beforeView) && beforeView !== view &&
       !closed && !ui.motion.matches && typeof left.animate === "function";
-    const before = switching ? modeMetrics(workspace.firstElementChild) : null;
+    const oldLeft = workspace.firstElementChild;
+    const before = switching ? modeMetrics(oldLeft) : null;
+    modeTransitions.get(oldLeft)?.();
     previous.dataset.view = view;
+    if (closed) previous.dataset.readingSize = ui.readingSize;
     oldToolbar.replaceWith(toolbar);
-    workspace.firstElementChild.replaceWith(left);
+    oldLeft.replaceWith(left);
     if (switching) animateMode(left, before, modeMetrics(left), !investigating, ui.motion);
     const current = workspace.lastElementChild;
-    const next = database(data, state, ui, current);
-    if (next !== current) current.replaceWith(next);
-    oldTutorial?.remove();
-    if (tutorial) previous.append(tutorial);
+    if (closed) updateLibrary(current, state);
+    else {
+      const next = database(data, state, ui, current);
+      if (next !== current) current.replaceWith(next);
+    }
     return previous;
   }
   const right = ui.verifying ? null : closed ? caseSummary(data, state, ui) : database(data, state, ui);
   return el("section", { class: "terminal", "aria-label": "调查终端", "data-view": view,
     "data-reading-size": closed ? ui.readingSize : null },
-    toolbar, el("div", { class: "workspace" }, ui.verifying ? verificationLoading() : [left, right]), tutorial);
+    toolbar, el("div", { class: "workspace" }, ui.verifying ? verificationLoading() : [left, right]));
 }

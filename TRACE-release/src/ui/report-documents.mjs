@@ -1,3 +1,4 @@
+import { mediaLayoutPreference } from "../media-layout.mjs";
 import { statusMark } from "./components.mjs";
 import { button, el, number } from "./dom.mjs";
 
@@ -34,15 +35,15 @@ function dateMark(date) {
 
 function paperHeader({ title, titleParts, type, source, titleId, revision }) {
   const heading = titleParts?.map(part => el("span", { class: "title-part" }, part)) ?? title;
+  const edition = revision ?? (source?.publishedOn
+    ? el("div", { class: "edition-date" }, dateMark(source.publishedOn)) : null);
   return el("header", { class: "paper-header" },
-    el("div", { class: "paper-strip" }, type,
-      revision ?? (source?.publishedOn
-        ? el("div", { class: "edition-date" }, dateMark(source.publishedOn)) : null)),
+    type || edition ? el("div", { class: "paper-strip" }, type, edition) : null,
     el(titleId ? "h3" : "h2", { class: "paper-title", id: titleId }, heading),
     source?.publisher ? el("p", { class: "publication" }, source.publisher) : null);
 }
 
-function publicLink(url, label, name = label) {
+export function publicLink(url, label, name = label) {
   try {
     const address = new URL(url);
     if (["https:", "http:"].includes(address.protocol)) return el("a", {
@@ -65,7 +66,7 @@ function sourceList(sources) {
         source.publishedOn ? dateMark(source.publishedOn) : null) : null))));
 }
 
-function reportFigure(figure) {
+function reportFigure(figure, openOriginal = false) {
   if (!figure?.src?.trim()) return null;
   const image = el("img", {
     src: figure.src, alt: figure.alt ?? "", decoding: "async",
@@ -74,11 +75,35 @@ function reportFigure(figure) {
   const credit = figure.credit;
   const attribution = credit ? el("span", { class: "figure-credit" }, "图片来源 ",
     publicLink(credit.url, credit.text) ?? credit.text) : null;
-  const view = el("figure", { class: "report-figure" }, image,
+  const preview = openOriginal && /^https?:/.test(image.src) ? el("a", { class: "report-figure-image-link", href: image.src,
+    target: "_blank", rel: "noopener noreferrer", "aria-label": `查看原图${figure.alt ? " · " + figure.alt : ""}` }, image) : image;
+  const view = el("figure", { class: "report-figure" }, preview,
     figure.caption || attribution ? el("figcaption", {},
       figure.caption ? el("span", {}, figure.caption) : null, attribution) : null);
-  image.addEventListener("error", () => view.remove(), { once: true });
+  if (!openOriginal) image.addEventListener("error", () => view.remove(), { once: true });
   return view;
+}
+
+export function documentMedia(className, body, figure, mode, size) {
+  const hasImage = Boolean(figure) && mode !== "text-only";
+  const grid = el("div", { class: "document-media-grid",
+    "data-media-layout": mediaLayoutPreference(mode, hasImage, size?.width, size?.height) }, body,
+  hasImage ? figure : null);
+  if (hasImage) {
+    const image = figure.querySelector("img");
+    image.addEventListener("error", () => {
+      figure.remove();
+      grid.dataset.mediaLayout = "text-only";
+    }, { once: true });
+    if ((!mode || mode === "auto") && !(size?.width && size.height)) {
+      const setRatio = () => {
+        grid.dataset.mediaLayout = mediaLayoutPreference(mode, true, image.naturalWidth, image.naturalHeight);
+      };
+      if (image.naturalWidth) setRatio();
+      else image.addEventListener("load", setRatio, { once: true });
+    }
+  }
+  return el("div", { class: className + " document-media-container" }, grid);
 }
 
 export function evidenceDocument(item, sources, options) {
@@ -90,16 +115,17 @@ export function evidenceDocument(item, sources, options) {
     source: sources.length === 1 ? sources[0] : null });
   const note = item.archiveNote ? el("aside", { class: "archive-note" },
     el("h3", {}, "档案备注"), el("p", {}, phraseText(item, options, item.archiveNote, 0, true))) : null;
+  const figure = item.mediaLayout === "text-only" ? null : reportFigure(item.figure, true);
   const starts = [0, ...(item.paragraphBreaks ?? [])];
   const copy = el("div", { class: "copy" },
     layout === "T03" ? el("h3", { class: "summary-label" }, "中文摘要") : null,
     starts.map((start, index) => el("p", {},
       phraseText(item, options, item.body.slice(start, starts[index + 1]), start))),
-    layout === "T01" ? null : note);
-  const figure = layout === "T01" ? null : reportFigure(item.figure);
+    layout !== "T01" || figure ? note : null);
+  const content = figure ? documentMedia("article-content", copy, figure, item.mediaLayout, item.figure) :
+    el("div", { class: "article-content", "data-media-layout": "text-only" }, copy, layout === "T01" ? note : null);
   return el("article", { class: "reading-paper", "data-template": layout }, header,
-    el("div", { class: "article-content" }, layout === "T02" ? [figure, copy]
-      : [copy, figure, layout === "T01" ? note : null]), sourceList(sources));
+    content, sourceList(sources));
 }
 
 function highlightedRevision(check) {
@@ -155,11 +181,11 @@ export function machineDocument(report, progress, ui, closed = false) {
   return el("article", { class: "reading-paper machine-paper", "data-template": report.readingTemplate ?? "T04",
     "aria-labelledby": "machine-report-title" },
   paperHeader({ title: report.title ?? "机器报告", titleParts: report.titleParts,
-    type: el("p", { class: "document-type" }, "机器报告"), titleId: "machine-report-title",
+    type: closed ? el("p", { class: "document-type" }, "机器报告") : null, titleId: "machine-report-title",
     revision: closed ? el("span", { class: "machine-revision" }, statusMark("success"), " 已修订") : null }),
   body?.length ? el("div", { class: "report-context" }, body.map(text => el("p", {}, text))) : null,
   closed ? revisionComparison(inference, segments, revisions, result) :
     el("section", { class: "inference" }, el("h4", {}, inference.label), el("p", {}, inferenceText)),
-  revisedFigures.length ? revisedFigures.map(reportFigure) : reportFigure(figure),
+  revisedFigures.length ? revisedFigures.map(item => reportFigure(item)) : reportFigure(figure),
   note ? el("aside", { class: "archive-note" }, el("h4", {}, "附注"), el("p", {}, note)) : null);
 }

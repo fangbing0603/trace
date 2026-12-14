@@ -1,0 +1,176 @@
+{
+  "version": 1,
+  "knowledge": [
+    {
+      "id": "K-01-001",
+      "title": "G20（二十国集团）",
+      "kind": "术语",
+      "mediaLayout": "stacked",
+      "order": 1,
+      "unlock": {
+        "event": "case_entered",
+        "chapterId": "CHAPTER-01"
+      },
+      "lead": "主要经济体讨论全球经济问题的合作论坛。",
+      "paragraphs": [
+        "G20成立于1999年，2008年开始举行领导人峰会。主要讨论全球经济、贸易、金融和发展等议题。"
+      ],
+      "sources": [
+        "IMF：《A Guide To Committees, Groups, and Clubs》",
+        "OECD：《OECD and G20》"
+      ],
+      "verificationStatus": "已核验",
+      "media": {
+        "src": "./assets/case-01/g20-miami-2026.jpg",
+        "alt": "2026年G20迈阿密峰会标志",
+        "width": 1024,
+        "height": 384,
+        "caption": "G20 峰会标识随轮值主席国变化而更新。图为2026年美国迈阿密 G20 峰会标识。",
+        "source": "G20 官网",
+        "sourceUrl": "https://g20.org/"
+      }
+    },
+    {
+      "id": "K-01-003",
+      "title": "关税（Tariff）",
+      "kind": "术语",
+      "order": 2,
+      "unlock": {
+        "event": "case_entered",
+        "chapterId": "CHAPTER-01"
+      },
+      "lead": "国家对进口商品征收的税。",
+      "paragraphs": [
+        "关税会影响进口商品的成本和价格。"
+      ],
+      "sources": [
+        "WTO：《Tariffs》https://www.wto.org/english/tratop_e/tariffs_e/tariffs_e.htm"
+      ],
+      "verificationStatus": "已核验"
+    },
+    {
+      "id": "K-01-002",
+      "title": "WTO（世界贸易组织）",
+      "kind": "术语",
+      "mediaLayout": "auto",
+      "order": 3,
+      "unlock": {
+        "event": "evidence_acquired",
+        "chapterId": "CHAPTER-01",
+        "evidenceIds": [
+          "E-01-003"
+        ]
+      },
+      "lead": "管理多边贸易规则的国际组织。",
+      "paragraphs": [
+        "为成员提供贸易规则框架，并开展贸易谈判和争端解决等工作。"
+      ],
+      "sources": [
+        "WTO：《What we stand for》",
+        "WTO：《Principles of the trading system》"
+      ],
+      "verificationStatus": "已核验",
+      "media": {
+        "src": "./assets/case-01/wto-headquarters.jpg",
+        "alt": "世界贸易组织总部外景",
+        "width": 450,
+        "height": 299,
+        "caption": "位于瑞士日内瓦的威廉·拉帕德中心（Centre William Rappard），自1995年起成为世界贸易组织（WTO）总部。",
+        "source": "世界贸易组织（WTO）官网",
+        "sourceUrl": "https://www.wto.org/english/thewto_e/cwr_e/cwr_welcome_e.htm?"
+      }
+    },
+    {
+      "id": "K-01-004",
+      "title": "多边贸易体制",
+      "kind": "术语",
+      "order": 4,
+      "unlock": {
+        "event": "evidence_acquired",
+        "chapterId": "CHAPTER-01",
+        "evidenceIds": [
+          "E-01-003"
+        ]
+      },
+      "lead": "多个经济体共同参与的国际贸易规则体系。",
+      "paragraphs": [
+        "通过共同规则管理国际贸易，WTO是这一体系的重要组成部分。"
+      ],
+      "sources": [
+        "WTO：《What we stand for》",
+        "WTO：《Principles of the trading system》https://www.wto.org/English/thewto_e/whatis_e/tif_e/fact2_e.htm"
+      ],
+      "verificationStatus": "已核验"
+    },
+    {
+      "id": "K-01-006",
+      "title": "峰会宣言",
+      "kind": "术语",
+      "order": 5,
+      "unlock": {
+        "event": "evidence_acquired",
+        "chapterId": "CHAPTER-01",
+        "evidenceIds": [
+          "E-01-003"
+        ]
+      },
+      "lead": "在峰会上发布、概述共同立场和政策方向的文件。",
+      "paragraphs": [
+        "通常用于记录会议达成的共识及相关合作方向。"
+      ],
+      "sources": [
+        "第一案证物：布宜诺斯艾利斯峰会宣言",
+        "G20官方会议文件"
+      ],
+      "verificationStatus": "已核验"
+    },
+    {
+      "id": "K-01-005",
+      "title": "双边会晤",
+      "kind": "术语",
+      "order": 6,
+      "unlock": {
+        "event": "evidence_acquired",
+        "chapterId": "CHAPTER-01",
+        "evidenceIds": [
+          "E-01-004"
+        ]
+      },
+      "lead": "两个国家或其代表围绕共同议题进行的会谈。",
+      "paragraphs": [
+        "参与双方就有关议题交换意见、开展沟通或协商。"
+      ],
+      "sources": [
+        "第一案证物：中方会晤通报",
+        "美方工作晚宴声明"
+      ],
+      "verificationStatus": "已核验"
+    }
+  ],
+  "archives": [
+    {
+      "id": "ARC-01",
+      "chapterId": "CHAPTER-01",
+      "mission": 1,
+      "title": "非正式机制",
+      "unlock": "case_closed",
+      "media": null
+    },
+    {
+      "id": "ARC-02",
+      "chapterId": "CHAPTER-02",
+      "mission": 2,
+      "title": null,
+      "unlock": "case_closed",
+      "media": null
+    },
+    {
+      "id": "ARC-03",
+      "chapterId": "CHAPTER-03",
+      "mission": 3,
+      "title": null,
+      "unlock": "case_closed",
+      "media": null
+    }
+  ]
+}

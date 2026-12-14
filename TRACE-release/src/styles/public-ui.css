@@ -152,3 +152,25 @@
 .feedback-positive { color: var(--ui-success); }
 .feedback-negative { color: var(--ui-error); }
 .feedback-inline { color: var(--ui-ink); border-color: var(--ui-amber-deep); }
+
+@media (prefers-reduced-motion: no-preference) {
+  #app dialog[data-motion-in]:not([data-motion-out]),
+  #app dialog[data-motion-in]:not([data-motion-out])::backdrop,
+  #app .message-shade:not([data-motion-out]) {
+    animation: feedback-in 135ms ease-out both;
+  }
+  #app dialog[data-motion-out]::backdrop { animation: backdrop-out 100ms ease-out both; }
+  #app .reading[data-arrival="reader"] > * { animation: reader-in 135ms ease-out; }
+  #app .file[data-arrival="evidence"] { animation: evidence-in 360ms ease-out; }
+  #app .acquired-note[data-arrival="toast"],
+  #app :is(.verification-loading-report, .verification-loading-database) {
+    animation: reader-in 145ms ease-out;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #app :is(.ui-button, .search-trigger) { transition: none; }
+}
+@keyframes feedback-in { from { opacity: 0; } }
+@keyframes backdrop-out { to { opacity: 0; } }
+@keyframes reader-in { from { opacity: .45; } }
+@keyframes evidence-in { from { background-color: var(--ui-cream); box-shadow: inset 2px 0 var(--ui-amber-deep); } }

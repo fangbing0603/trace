@@ -270,7 +270,7 @@
               "speaker": "TRACE",
               "text": "是的。那次会晤确实暂时缓解了贸易摩擦，但双方达成的是暂缓加税、继续磋商的共识。G20提供了协商的机会，却不能保证相关分歧一定能够得到解决。",
               "background": "observation-station",
-              "screen": "archive-update",
+              "screen": "case-mechanism",
               "next": "D-01-032"
             },
             {
@@ -278,7 +278,7 @@
               "speaker": "玩家",
               "text": "看来两国之间的分歧都不是那么容易解决的，如果是G20各方共同参与的议题，协调起来应该更复杂吧。",
               "background": "observation-station",
-              "screen": "archive-update",
+              "screen": "case-mechanism",
               "next": "D-01-033"
             },
             {
@@ -286,7 +286,7 @@
               "speaker": "TRACE",
               "text": "的确，要让各方达成共识并不容易。我们接下来看看2016年杭州峰会的贸易与投资议题，了解一份共同成果是如何形成的。",
               "background": "observation-station",
-              "screen": "archive-update",
+              "screen": "case-mechanism",
               "next": "end"
             }
           ]
@@ -300,9 +300,28 @@
             "from": "10%",
             "to": "25%"
           },
+          "chart": {
+            "beforeDate": "2018年峰会阶段",
+            "effectiveDate": "2019年5月10日",
+            "scope": "美国自中国进口的约2000亿美元清单商品",
+            "note": "部分符合出口和申报时间条件的货物适用过渡安排。",
+            "source": "美国贸易代表办公室（USTR），2019年5月10日",
+            "sourceUrl": "https://ustr.gov/about-us/policy-offices/press-office/press-releases/2019/may/statement-us-trade-representative"
+          },
           "sourceIds": [
             "SRC-01-016"
           ]
+        },
+        "mechanismPhoto": {
+          "src": "./assets/story/g20-2018-us-china-delegations.jpg",
+          "alt": "2018年布宜诺斯艾利斯G20峰会期间，中美代表团坐在长桌两侧。",
+          "caption": "G20峰会期间的中美代表团会晤",
+          "width": 1142,
+          "height": 644,
+          "credit": {
+            "text": "2018-12-01 · 图／Dan Scavino",
+            "url": "https://commons.wikimedia.org/wiki/File:US_and_PRC_delegation_at_the_2018_G20_Buenos_Aires_Summit.jpg"
+          }
         },
         "completion": {
           "id": "D-01-034",
@@ -548,6 +567,18 @@
         "峰会",
         "与会前晚宴报道"
       ],
+      "mediaLayout": "stacked",
+      "figure": {
+        "src": "./assets/case-01/g20-leaders-2018.jpg",
+        "alt": "2018年布宜诺斯艾利斯G20峰会与会领导人合影",
+        "caption": "2018年布宜诺斯艾利斯G20峰会与会领导人合影。",
+        "width": 850,
+        "height": 477,
+        "credit": {
+          "text": "新华社记者李涛摄 · 人民网转载",
+          "url": "https://cpc.people.com.cn/xuexi/n1/2018/1203/c385474-30438171-3.html"
+        }
+      },
       "paragraphBreaks": [
         20
       ],
@@ -575,8 +606,20 @@
       "sourceIds": [
         "SRC-01-003"
       ],
-      "readingTemplate": "T01",
+      "readingTemplate": "T02",
+      "mediaLayout": "side-by-side",
       "readingLayout": "below",
+      "figure": {
+        "src": "./assets/case-01/china-us-meeting-2018.jpg",
+        "alt": "中美元首及双方代表团在布宜诺斯艾利斯围桌会晤",
+        "caption": "中美元首在布宜诺斯艾利斯举行会晤。",
+        "width": 900,
+        "height": 638,
+        "credit": {
+          "text": "新华社记者李学仁摄 · 新华网",
+          "url": "https://www.xinhuanet.com/world/2018-12/02/c_1123795811.htm"
+        }
+      },
       "phrases": [],
       "provenance": {
         "sheet": "02 证物表",
@@ -595,8 +638,20 @@
       "sourceIds": [
         "SRC-01-004"
       ],
-      "readingTemplate": "T01",
+      "readingTemplate": "T03",
+      "mediaLayout": "full-width-image",
       "readingLayout": "below",
+      "figure": {
+        "src": "./assets/case-01/us-working-dinner-statement.png",
+        "alt": "美国白宫工作晚宴声明网页的标题截图",
+        "caption": "美方工作晚宴声明原文页截图。完整声明见原文链接。",
+        "width": 1466,
+        "height": 477,
+        "credit": {
+          "text": "美国白宫档案网站",
+          "url": "https://trumpwhitehouse.archives.gov/briefings-statements/statement-press-secretary-regarding-presidents-working-dinner-china/"
+        }
+      },
       "phrases": [],
       "provenance": {
         "sheet": "02 证物表",
@@ -611,11 +666,23 @@
       "title": "被改写的元旦",
       "briefing": "调查任务：核实美国暂缓关税上调的原因。",
       "tutorial": {
-        "open": "先看看这份报告。我们的任务是核实其中的判断，但不必急着得出结论。我已经整理了部分相关档案。你可以打开它们，查看具体内容。",
-        "phrase": "档案中的部分短语可以用于检索。试着选中它们，寻找更多资料。点击检索按钮，找到的新资料会自动收录至证物区。",
-        "switch": "随着你阅读新的资料，线索板也会自动更新，帮助你梳理已经发现的信息。调查用于寻找证据，核验用于检查报告。你可以根据需要在两种模式之间切换。",
-        "verify": "找出你认为存在问题的报告表述，选中它，并准备相应的证据。将能够支持你判断的证物放入核验槽。如果改变了判断，可以移除或更换已经放入的证物。正式提交后，系统将反馈核验结果。如果核验通过，我们会修订报告并整理本案发现。本次演示无需提交。",
-        "helpers": "如果遇到困难，可以随时使用「提示」寻求帮助。通过左上角的 TRACE 图标，你可以进入设置、保存或读取调查进度；在设置中选择「退出游戏」后，系统会自动保存当前进度并返回首页。"
+        "T-01-001": "这是本案的待核验报告。我们的任务是查证其中的判断。",
+        "T-01-002": "我已为你整理了初始证物。点击这份文件，查看具体内容。",
+        "T-01-003": "点击文中高亮的关键词，将它加入搜索框。",
+        "T-01-004": "点击检索按钮，找到的新资料会自动收录至证物区。",
+        "T-01-005": "随着你阅读新的资料，线索板也会自动更新，帮助你梳理已经发现的信息。",
+        "T-01-006": "调查用于发现证据，核验用于检查报告。点击「核验」，我们来试一下。",
+        "T-01-007": "点击报告中你认为存在问题的表述。",
+        "T-01-008": "将能够支持你判断的证物放入核验槽，准备完成后提交核验。",
+        "T-01-009": "如果改变了判断，可以移除或更换已经放入的证物，再次提交。",
+        "T-01-010": "正式调查时，备齐证物后即可提交核验。本次演示无需提交。",
+        "T-01-011": "遇到困难时，点击左上角的TRACE图标，选择「提示」。",
+        "T-01-012": "新证物已收录。点击文件，查看我们发现的新信息。",
+        "T-01-013": "遇到陌生的概念？点击「数据库」，可以查阅基础知识和已收录的机制档案。",
+        "T-01-014": "核验操作就介绍到这里。点击「调查」，继续寻找线索。",
+        "T-01-015": "你也可以在这里进入设置、保存进度或读取存档。",
+        "T-01-016": "在设置中选择「退出游戏」，系统会自动保存进度。",
+        "T-01-017": "接下来，就交给你了，调查员。"
       },
       "initialEvidenceIds": [
         "E-01-002"

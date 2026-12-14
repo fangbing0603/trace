@@ -1,4 +1,6 @@
 import { validateCinematic } from "./story.mjs";
+import { compileLibrary } from "./library-state.mjs";
+import { validMediaLayout } from "./media-layout.mjs";
 
 const requireValue = (ok, message) => {
   if (!ok) throw new Error(message);
@@ -88,7 +90,7 @@ function checkClosureSummary(summary, context) {
   `${context} 的结案总结须有发现、机制观察及 2–3 个不重复关键词。`);
 }
 
-export function compilePack(pack) {
+export function compilePack(pack, libraryConfig) {
   requireValue(pack?.schemaVersion === 1 && typeof pack.contentVersion === "string" &&
     pack.contentVersion.trim() && typeof pack.title === "string" && pack.title.trim() &&
     ["test", "release"].includes(pack.environment), "案件配置版本或环境无效。");
@@ -106,6 +108,7 @@ export function compilePack(pack) {
     if (chapter.cinematic?.archiveUpdate?.sourceIds !== undefined) {
       checkRefs(chapter.cinematic.archiveUpdate.sourceIds, sources, chapter.cinematic.archiveUpdate.id);
     }
+    checkFigure(chapter.cinematic?.mechanismPhoto, chapter.id);
     if (chapter.replacedBy !== undefined) requireValue(chapter.kind === "prologue" &&
       chapters.get(chapter.replacedBy)?.status === "playable" && chapters.get(chapter.replacedBy)?.cinematic?.before,
     `${chapter.id} 的新案前剧情无效。`);
@@ -127,6 +130,7 @@ export function compilePack(pack) {
     `证物 ${item.id} 缺少案件、正文或显示编号。`);
     requireValue(item.readingTemplate === undefined || ["T01", "T02", "T03"].includes(item.readingTemplate),
       `证物 ${item.id} 的阅读模板无效。`);
+    requireValue(validMediaLayout(item.mediaLayout), `证物 ${item.id} 的图文布局无效。`);
     checkTitleParts(item.titleParts, item.title, item.id);
     checkFigure(item.figure, item.id);
     const used = numbers.get(item.caseId) ?? new Set();
@@ -300,11 +304,19 @@ export function compilePack(pack) {
     checkLines(trace.summary, chapterCase.id, lineIds, sources);
     checkClosureSummary(trace.closureSummary, chapterCase.id);
   }
-  return { pack, chapters, cases, evidence, sources, caseOrder };
+  const data = { pack, chapters, cases, evidence, sources, caseOrder };
+  data.library = compileLibrary(libraryConfig, data);
+  return data;
 }
 
 export async function loadPack() {
-  const response = await fetch(new URL("../cases/trace-case01.pack.json", import.meta.url));
-  if (!response.ok) throw new Error(`读取案件配置失败（HTTP ${response.status}）。`);
-  return compilePack(await response.json());
+  const useTestPack = new URLSearchParams(globalThis.location?.search).get("pack") === "test";
+  const filename = useTestPack ? "trace-test.pack.json" : "trace-case01.pack.json";
+  async function read(name) {
+    const response = await fetch(new URL(`../cases/${name}`, import.meta.url));
+    if (!response.ok) throw new Error(`读取配置 ${name} 失败（HTTP ${response.status}）。`);
+    return response.json();
+  }
+  const [pack, library] = await Promise.all([read(filename), useTestPack ? null : read("trace-library.json")]);
+  return compilePack(pack, library);
 }

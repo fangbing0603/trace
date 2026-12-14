@@ -1,11 +1,12 @@
 import { caseVerified, currentCase, currentChapter, evidenceList, storyLines } from "./game.mjs";
 import { isCinematic, storyNode } from "./story.mjs";
+import { syncLibrary } from "./library-state.mjs";
+import { validTutorialSave } from "./tutorial.mjs";
 
 export const manualSlots = ["1", "2", "3"];
 const slotIds = ["auto", ...manualSlots];
 const phases = ["investigation", "check-passed", "check-story", "summary", "case-closure",
   "prologue", "epilogue", "stage-end", "complete"];
-const tutorialSteps = ["open", "phrase", "switch", "verify", "helpers"];
 
 function storedStoryNode(data, entry) {
   if (!["before", "after"].includes(entry?.part)) return null;
@@ -82,9 +83,10 @@ export function createSaves(data, storage) {
       const record = JSON.parse(storage()?.getItem(key(id)) ?? "null");
       if (record?.saveVersion !== 1 || record.contentVersion !== data.pack.contentVersion ||
         !Number.isFinite(record.savedAt) || !validSnapshot(data, record.state)) return null;
-      if (record.tutorial && (!tutorialSteps.includes(record.tutorial.step) || typeof record.tutorial.done !== "boolean")) {
+      if (record.tutorial && !validTutorialSave(record.tutorial)) {
         delete record.tutorial;
       }
+      syncLibrary(data, record.state);
       const progress = record.state.progress;
       // Keep the investigation when a report revision has retired a selectable passage.
       if (progress?.selectedSegmentId && !currentCase(data, record.state).report.segments

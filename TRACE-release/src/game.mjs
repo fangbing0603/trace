@@ -1,4 +1,5 @@
 import { moveStory, startStory } from "./story.mjs";
+import { markLibraryRead, syncLibrary } from "./library-state.mjs";
 
 export function allows(condition = {}, found) {
   return (condition.allOf ?? []).every(id => found.has(id)) &&
@@ -135,6 +136,7 @@ export function newGame(data) {
     pendingChapterId: null, owned: [], completed: [], progress: null,
   };
   enterChapter(data, state, data.pack.chapters[0]);
+  syncLibrary(data, state);
   return state;
 }
 
@@ -203,15 +205,15 @@ function advanceStory(data, state) {
   return true;
 }
 
-function search(data, state) {
+function search(data, state, review) {
   const p = state.progress;
   const available = availableEvidence(data, state);
   if (!p.phraseId || !available.has(p.selectedEvidenceId)) return false;
   const rules = currentCase(data, state).searchRules.filter(rule =>
     rule.sourceEvidenceId === p.selectedEvidenceId && rule.phraseIds.includes(p.phraseId) &&
     allows(rule.when, available));
-  const ids = [...new Set(rules.flatMap(rule => rule.resultEvidenceIds))];
-  const added = collect(state, ids);
+  const ids = [...new Set(rules.flatMap(rule => rule.resultEvidenceIds))].filter(id => !review || available.has(id));
+  const added = review ? [] : collect(state, ids);
   p.results = {
     ids,
     message: !ids.length ? "暂未找到可用资料。可选择其他短语，或取得新线索后再试。"
@@ -219,8 +221,10 @@ function search(data, state) {
       : "这些资料已收录。",
   };
   p.readerView = "results";
-  queueTrace(data, state, added.map(evidenceId => ({ event: "evidence_acquired", evidenceId })));
-  showBoardCompletion(data, state);
+  if (!review) {
+    queueTrace(data, state, added.map(evidenceId => ({ event: "evidence_acquired", evidenceId })));
+    showBoardCompletion(data, state);
+  }
   return true;
 }
 
@@ -297,7 +301,8 @@ function requestHint(data, state) {
   return true;
 }
 
-function applyAction(data, state, action) {
+function applyAction(data, state, action, review) {
+  if (action.type === "library-read") return markLibraryRead(state, action);
   if (action.type === "advance") return advanceStory(data, state);
   if (action.type?.startsWith("story-")) {
     const outcome = moveStory(data, state, action);
@@ -319,6 +324,19 @@ function applyAction(data, state, action) {
         p.hint = "选中表述，再将证物拖入槽位。";
       } else if (action.mode !== "verification" && p.mode === "verification") {
         p.hint = chapterCase.briefing;
+        const draft = action.tutorialDraft;
+        if (Array.isArray(draft?.slots) && draft.slots.length === p.slots.length) {
+          const allowed = availableEvidence(data, state);
+          const seen = new Set();
+          p.slots = draft.slots.map(id => {
+            if (!allowed.has(id) || seen.has(id)) return null;
+            seen.add(id);
+            return id;
+          });
+          p.selectedSegmentId = chapterCase.report.segments.some(segment => segment.selectable &&
+            segment.id === draft.selectedSegmentId) ? draft.selectedSegmentId : null;
+          p.feedback = draft.feedback ?? null;
+        }
       }
       p.mode = action.mode === "verification" ? "verification" : "investigation";
       if (p.mode === "investigation") p.workspace = action.mode;
@@ -328,8 +346,10 @@ function applyAction(data, state, action) {
       if (p.selectedEvidenceId !== action.id) p.phraseId = null;
       p.selectedEvidenceId = action.id;
       p.readerView = "detail";
-      if (!p.read.includes(action.id)) p.read.push(action.id);
-      showBoardCompletion(data, state);
+      if (!review) {
+        if (!p.read.includes(action.id)) p.read.push(action.id);
+        showBoardCompletion(data, state);
+      }
       return true;
     }
     case "phrase":
@@ -337,7 +357,7 @@ function applyAction(data, state, action) {
         !data.evidence.get(p.selectedEvidenceId).phrases.some(item => item.id === action.id)) return false;
       p.phraseId = action.id;
       return true;
-    case "search": return search(data, state);
+    case "search": return search(data, state, review);
     case "show-results":
       if (!p.results) return false;
       p.readerView = "results";
@@ -377,7 +397,9 @@ function freeze(value) {
   return value;
 }
 
-export function createGame(data, restored = newGame(data)) {
+const reviewActions = new Set(["mode", "open", "phrase", "search", "show-results", "segment", "put", "remove", "hint", "trace-next"]);
+
+export function createGame(data, restored = newGame(data), { review = false } = {}) {
   const initial = structuredClone(restored);
   const chapter = currentChapter(data, initial);
   if (initial.phase === "prologue" && chapter?.replacedBy) {
@@ -386,12 +408,15 @@ export function createGame(data, restored = newGame(data)) {
   }
   // Older saves reached a separate summary scene after the last check's story.
   if (initial.phase === "summary") enterClosure(initial);
+  if (!review) syncLibrary(data, initial);
   let state = freeze(initial);
   return {
     get state() { return state; },
     dispatch(action) {
+      if (review && !reviewActions.has(action.type)) return false;
       const draft = structuredClone(state);
-      if (!applyAction(data, draft, action)) return false;
+      if (!applyAction(data, draft, action, review)) return false;
+      if (!review) syncLibrary(data, draft);
       state = freeze(draft);
       return true;
     },

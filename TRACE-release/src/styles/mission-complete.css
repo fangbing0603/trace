@@ -1,0 +1,102 @@
+@font-face {
+  font-family: "Chakra Petch";
+  src: url("../../assets/font/ChakraPetch-Bold.ttf") format("truetype");
+  font-weight: 700;
+  font-display: swap;
+}
+
+.mission-overlay {
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+  overflow: hidden;
+  container-type: size;
+  z-index: 1;
+  --mission-width: 60%;
+  --mission-gap: 2.15cqh;
+  --mission-word-size: min(8.75cqw, 16cqh);
+  --mission-number-size: min(1.94cqw, 4.9cqh);
+  --mission-button-size: min(2cqw, 3.2cqh);
+  --mission-particle-count: 72;
+  --mission-ribbon-count: 8;
+}
+.mission-overlay[data-state="waiting"] :is(.mission-stack, .mission-veil) { visibility: hidden; }
+.mission-overlay[data-state="playing"] {
+  --mission-opacity: 0;
+  --mission-label: 0;
+  --mission-title: 0;
+  --mission-link: 0;
+}
+.mission-veil {
+  position: absolute;
+  inset: 0;
+  opacity: var(--mission-opacity, 1);
+  background-color: rgb(0 0 0 / 70%);
+  background-image: repeating-linear-gradient(transparent 0 4px, rgb(176 205 220 / .022) 4px 5px);
+}
+.mission-particles { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.mission-stack {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: var(--mission-width);
+  transform: translate(-50%, -50%);
+  display: grid;
+  justify-items: center;
+  gap: var(--mission-gap);
+  text-align: center;
+}
+.mission-number {
+  margin: 0;
+  opacity: var(--mission-label, 1);
+  color: var(--focus);
+  font: var(--mission-number-size)/1.2 var(--ui-font);
+  letter-spacing: .22em;
+  padding-inline-start: .22em;
+  white-space: nowrap;
+}
+.mission-word {
+  margin: 0;
+  opacity: var(--mission-title, 1);
+  transform: scale(var(--mission-scale, 1));
+  color: #e0f2fa;
+  font: 700 var(--mission-word-size)/.94 "Chakra Petch", sans-serif;
+  font-synthesis: none;
+  letter-spacing: .025em;
+  padding-inline-start: .025em;
+  white-space: nowrap;
+  text-shadow: 0 .02em .12em rgb(31 73 106 / .48);
+}
+html[data-ui-game] .case-complete-scene .mission-next {
+  display: inline-grid;
+  place-items: center;
+  min-height: max(54px, 5.6cqh);
+  min-width: max(156px, 12.6cqw);
+  margin-block-start: 1.15cqh;
+  padding: .55em 1.15em;
+  opacity: var(--mission-link, 1);
+  font: var(--mission-button-size)/1 var(--ui-font);
+}
+html[data-ui-game] .case-complete-scene .mission-next:disabled {
+  background: var(--ui-title);
+  color: var(--ui-white-ink);
+  border-color: var(--ui-steel);
+  box-shadow: inset 0 1px var(--ui-steel-light), inset 0 -2px var(--ui-ink);
+}
+.mission-settings {
+  position: absolute;
+  inset: clamp(14px, 3vh, 36px) var(--scene-gutter) auto auto;
+}
+html[data-ui-game] .case-complete-scene .mission-settings { min-height: max(44px, var(--scene-button-height)); }
+.mission-settings[hidden] { display: none; }
+
+@media (orientation: landscape) and (pointer: coarse) and (max-height: 600px) {
+  .mission-overlay {
+    --mission-width: 88%;
+    --mission-gap: 2.7cqh;
+    --mission-word-size: min(10.25cqw, 21.5cqh);
+    --mission-number-size: min(3.15cqw, 6.1cqh);
+    --mission-button-size: min(3.25cqw, 6.5cqh);
+    --mission-particle-count: 44;
+    --mission-ribbon-count: 6;
+  }
+}

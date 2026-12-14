@@ -48,7 +48,7 @@ function edgePoint(card, toward) {
 }
 
 export function observeBoard(root) {
-  const canvas = root.querySelector(".board-surface");
+  const canvas = root.querySelector(".board:not([inert]) .board-surface");
   if (!canvas?.traceEdges.length) return () => {};
   const ns = "http://www.w3.org/2000/svg";
   const svg = (name, attrs) => {
@@ -61,7 +61,11 @@ export function observeBoard(root) {
   const cards = new Map([...canvas.querySelectorAll('[data-node-state="confirmed"]')].map(node => [node.dataset.nodeId, node]));
   const layered = canvas.dataset.layout === "layered";
   let frameKey;
-  const animate = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const motion = matchMedia("(prefers-reduced-motion: reduce)");
+  const onMotion = event => {
+    if (event.matches) for (const edge of layer.querySelectorAll("line[mask]")) edge.removeAttribute("mask");
+  };
+  motion.addEventListener("change", onMotion);
   function draw() {
     const frame = canvas.getBoundingClientRect();
     const positions = new Map([...cards].map(([id, node]) => {
@@ -83,7 +87,7 @@ export function observeBoard(root) {
       const [x2, y2] = layered ? edgePoint(to, from) : [to.x, to.y];
       const attrs = { x1, y1, x2, y2 };
       const line = svg("line", { ...attrs, "data-edge-id": edge.id, "data-kind": edge.kind ?? "investigation_path" });
-      if (firstDraw && animate && canvas.newEdges.has(edge.id)) {
+      if (firstDraw && !motion.matches && canvas.newEdges.has(edge.id)) {
         const id = "reveal-edge-" + index;
         const mask = svg("mask", { id, maskUnits: "userSpaceOnUse", x: 0, y: 0, width: frame.width, height: frame.height });
         const reveal = svg("line", { ...attrs, stroke: "white", "stroke-width": 9, pathLength: 1,
@@ -101,5 +105,8 @@ export function observeBoard(root) {
   const observer = new ResizeObserver(draw);
   observer.observe(canvas);
   for (const card of cards.values()) observer.observe(card);
-  return () => observer.disconnect();
+  return () => {
+    observer.disconnect();
+    motion.removeEventListener("change", onMotion);
+  };
 }

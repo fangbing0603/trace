@@ -1,6 +1,6 @@
 const phases = ["case-title", "case-story", "case-complete"];
 export const isCinematic = phase => phases.includes(phase);
-export const screenStates = ["black", "station", "trace", "files", "case-overview", "case-revised", "archive-update"];
+export const screenStates = ["black", "station", "trace", "files", "case-overview", "case-revised", "archive-update", "case-mechanism"];
 export const sceneBackgrounds = ["observation-station"];
 
 export function storyNode(data, state) {
@@ -55,6 +55,13 @@ export function validateCinematic(chapter, requireValue) {
     requireValue(text(archive?.id) && text(archive.title) && text(archive.text) &&
       (archive.metric === undefined || ["label", "from", "to"].every(key => text(archive.metric?.[key]))),
     `${chapter.id} 的后续档案内容无效。`);
+    const chart = archive.chart;
+    if (chart !== undefined) requireValue(
+      ["beforeDate", "effectiveDate", "scope", "source"].every(key => text(chart?.[key])) &&
+      (chart.note === undefined || text(chart.note)) &&
+      (chart.sourceUrl === undefined || text(chart.sourceUrl)) &&
+      [archive.metric?.from, archive.metric?.to].every(value => /^[0-9]+(?:\.[0-9]+)?%$/.test(value ?? "")) &&
+      Number.parseFloat(archive.metric.to) > Number.parseFloat(archive.metric.from), `${chapter.id} 的关税对比数据无效。`);
   }
   if (cinematic.completion !== undefined) {
     requireValue(cinematic.after && text(cinematic.completion?.id) &&
@@ -73,7 +80,7 @@ export function validateCinematic(chapter, requireValue) {
     for (const node of segment.nodes) {
       requireValue(text(node?.id) && node.id !== "end" && ["TRACE", "玩家"].includes(node.speaker) &&
         text(node.text) && sceneBackgrounds.includes(node.background) && screenStates.includes(node.screen) &&
-        (node.screen !== "case-revised" || part === "after") &&
+        (!["case-revised", "case-mechanism"].includes(node.screen) || part === "after") &&
         (node.screen !== "archive-update" || (part === "after" && cinematic.archiveUpdate)) &&
         (node.direction === undefined || text(node.direction)), `${chapter.id} 的剧情节点内容无效。`);
       requireValue(node.choices === undefined ? target(node.next) :

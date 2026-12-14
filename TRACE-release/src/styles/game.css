@@ -1,5 +1,6 @@
 * { box-sizing: border-box; }
 html { color-scheme: dark; }
+html[data-ui-game] { background: var(--room); }
 body { margin: 0; background: var(--room); color: var(--ink); font: 16px/1.55 var(--body); }
 button, input, select { font: inherit; color: inherit; }
 button { cursor: pointer; background: transparent; border: 0; padding: 0; }
@@ -159,25 +160,6 @@ button.statement:hover, button.statement[aria-pressed="true"] { background: var(
 .pass-window h2 span { color: var(--ok-paper); display: inline-block; margin-right: .25em; font-family: var(--body); }
 .small-button { min-height: 34px; padding: .15rem .8rem; border: 1px solid currentColor; font: 18px/1.2 var(--pixel); }
 .small-button:hover { background: var(--paper-active); color: var(--paper-ink); }
-.tutorial { position: absolute; z-index: 5; max-width: 36rem; }
-.database-page > .tutorial[data-step="open"] {
-  --tutorial-inset: clamp(10px, 1.25vw, 18px);
-  inset: clamp(104px, 12vh, 120px) var(--tutorial-inset) auto;
-  width: fit-content;
-  max-width: min(36rem, calc(100% - 2 * var(--tutorial-inset)));
-  pointer-events: none;
-}
-.tutorial[data-step="phrase"] { right: var(--gutter); bottom: 11%; width: max-content; max-width: 46%; pointer-events: none; }
-.database-page > .tutorial[data-step="switch"] {
-  position: static;
-  flex: 0 0 auto;
-  align-self: flex-start;
-  max-width: none;
-  margin: clamp(8px, 1.25vh, 12px) clamp(8px, 1.25vw, 18px) 6px;
-  pointer-events: none;
-}
-.tutorial:is([data-step="verify"], [data-step="helpers"]) { bottom: 13%; right: var(--gutter); width: min(38%, 33rem); }
-.tutorial:is([data-step="verify"], [data-step="helpers"]) button { margin-top: .5rem; display: block; }
 @media (max-height: 700px) {
   .terminal { padding-block: 12px 18px; gap: 12px; }
   .panel-title { padding-top: .6rem; }
@@ -197,7 +179,8 @@ button.statement:hover, button.statement[aria-pressed="true"] { background: var(
 .narrative-window .narrative-text { font-size: clamp(18px, 1.8vw, 25px); }
 .story-source { color: var(--ui-fog); font: 14px/1.4 var(--ui-reading); }
 .summary-frame .story-source { color: var(--ui-subtle); }
-.loading-screen { position: fixed; z-index: 12; inset: 0; animation: dark-in .15s steps(4); }
+.loading-screen { position: fixed; z-index: 12; inset: 0; animation: dark-in .14s ease-out; }
+.loading-screen[data-motion-out] { animation: none; pointer-events: none; }
 @keyframes dark-in { from { opacity: 0; } }
 
 .system-dialog { width: min(74vw, 980px); max-width: calc(100% - 24px); max-height: calc(100% - 28px); padding: 0;
@@ -208,7 +191,6 @@ button.statement:hover, button.statement[aria-pressed="true"] { background: var(
 .settings-layout { display: grid; grid-template-columns: clamp(87px, 15vw, 175px) minmax(0, 1fr); flex: 1; min-height: 0; min-width: 0; }
 .settings-tabs { min-height: 100%; border-inline-end: 1px solid var(--ui-steel-light); display: flex; flex-direction: column; background: var(--ui-fog); }
 .settings-tabs button { padding: .6rem; min-height: 55px; flex: 1; border-bottom: 1px solid var(--ui-card-line); font: clamp(19px, 2.3vw, 27px)/1.2 var(--ui-font); }
-.settings-tabs button:hover { background: var(--ui-fog-bright); }
 .settings-tabs button[aria-pressed="true"] { background: var(--ui-paper); box-shadow: inset 3px 0 var(--ui-amber-deep); }
 .setting-content { min-height: 0; overflow: auto; }
 .setting-fields { display: grid; gap: clamp(18px, 5vh, 40px); padding: clamp(18px, 6vh, 62px) clamp(12px, 3vw, 39px); }
@@ -219,7 +201,10 @@ button.statement:hover, button.statement[aria-pressed="true"] { background: var(
 .speaker-icon { color: var(--ui-steel); font-size: .8em; }
 .size-options { display: flex; justify-content: space-around; border-bottom: 1px solid var(--ui-steel); grid-column: 2 / -1; }
 .size-options button { min-height: 37px; flex: 1; }
-.size-options button:hover { background: var(--ui-fog-bright); }
+@media (hover: hover) {
+  :is(.settings-tabs, .size-options) button:hover:not([aria-pressed="true"], :disabled) { background: var(--ui-fog-bright); }
+}
+:is(.settings-tabs, .size-options) button:active:not(:disabled) { background: var(--ui-cream); }
 .size-options button[aria-pressed="true"] { background: var(--ui-cream); }
 .save-grid {
   container-type: inline-size;

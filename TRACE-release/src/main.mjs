@@ -6,11 +6,17 @@ import { caseComplete, cinematicScene, stopCinematic, storyRecord, titleScene } 
 import { noticeWindow, statusMark } from "./ui/components.mjs";
 import { button, el } from "./ui/dom.mjs";
 import { homeMenu } from "./ui/home.mjs";
+import { libraryNavigation, restoreLibraryNavigation } from "./ui/library-panel.mjs";
+import { stopMissionComplete } from "./ui/mission-complete.mjs";
 import { ending, loadingScreen, restartDialog, settingsAtHome, story, terminalPanel } from "./ui/screens.mjs";
-import { terminal } from "./ui/terminal.mjs";
+import { stopTerminalMotion, terminal } from "./ui/terminal.mjs";
+import { autoTutorialUnit, lastTutorialUnit, moveTutorial, observeTutorial, recordTutorialScene,
+  restoreTutorial, submissionTutorialUnit, tutorialActive, tutorialReady, tutorialReviewScene, tutorialUnits } from "./tutorial.mjs";
+import { tutorialCoach } from "./ui/tutorial-coach.mjs";
 
 const root = document.getElementById("app");
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+const movingLibrary = '[data-library="opening"], [data-library="closing"]';
 const preferencesKey = "trace:preferences";
 const settingDefaults = { bgm: 45, sfx: 35, language: "简体中文", size: "中" };
 const safeStorage = {
@@ -46,13 +52,19 @@ function startApp(data) {
   let busy;
   let storyInputAfter = 0;
   let failedResult = false;
+  let closingLayer = false;
   let toast;
   let toastTimer;
   let warning = "";
-  let tutorial = "open";
+  let tutorial;
+  let reviewGame, parkedScene, sceneToRestore, tutorialFrame;
+  let tutorialReturning = false;
   let tutorialDone = safeStorage.get(tutorialKey) === "done";
+  const coach = tutorialCoach(direction => actions.navigateTutorial(direction));
   let newEdges = new Set();
   let newNodes = new Set();
+  let newEvidence = new Set();
+  let readerChanged = false;
   let unobserve = () => {};
   let lastPhase;
   let lastGame;
@@ -95,7 +107,7 @@ function startApp(data) {
   }
 
   function saveProgress(id) {
-    return saves.write(id, game.state, playtime(), { step: tutorial, done: tutorialDone });
+    return saves.write(id, game.state, playtime(), reviewGame ? { ...tutorial, unit: tutorial.furthest } : tutorial);
   }
 
   function autosave() {
@@ -109,6 +121,9 @@ function startApp(data) {
   }
 
   function activate(record) {
+    cancelAnimationFrame(tutorialFrame);
+    reviewGame = parkedScene = sceneToRestore = null;
+    tutorialReturning = false;
     game = record ? createGame(data, record.state) : createGame(data);
     restoringStory = Boolean(record && game.state.phase === "case-story");
     boardScroll = [0, 0];
@@ -123,11 +138,21 @@ function startApp(data) {
     clearToast();
     tutorialDone ||= record?.tutorial?.done === true;
     if (tutorialDone) safeStorage.set(tutorialKey, "done");
-    tutorial = record?.tutorial?.step ?? "open";
-    if (!record?.tutorial && game.state.progress && game.state.phase === "investigation") {
-      const progress = game.state.progress;
-      if (progress.results?.ids.length) tutorial = progress.mode === "verification" ? "verify" : "switch";
-      else if (progress.read.length) tutorial = "phrase";
+    if (tutorialDone && record?.tutorial?.done === false && record.tutorial.draft &&
+      game.state.phase === "investigation" && game.state.progress.mode === "verification") {
+      // A save made during practice can be opened after the tutorial has been completed.
+      game.dispatch({ type: "mode", mode: game.state.progress.workspace, tutorialDraft: record.tutorial.draft });
+      game.dispatch({ type: "mode", mode: "verification" });
+    }
+    tutorial = restoreTutorial(data, game.state, record?.tutorial, tutorialDone);
+    tutorial.unit = tutorial.furthest;
+    if (tutorial.unit === submissionTutorialUnit && tutorialActive(data, game.state, tutorial) &&
+      game.state.progress.mode !== "verification") {
+      game.dispatch({ type: "mode", mode: "verification" });
+    }
+    if (!tutorial.done && tutorial.unit === 3 && tutorial.observed.libraryOpen && !tutorial.observed.libraryClosed) {
+      const scene = tutorial.scenes[3];
+      sceneToRestore = { library: { ...scene?.library, expanded: true }, scroll: scene?.scroll ?? [] };
     }
   }
 
@@ -141,12 +166,84 @@ function startApp(data) {
     }, duration);
   }
 
-  function updateTutorial(action, before, after) {
-    if (tutorialDone || after.phase !== "investigation") return;
-    if (tutorial === "open" && action.type === "open") tutorial = "phrase";
-    if (action.type === "search" && after.owned.length > before.owned.length &&
-      ["open", "phrase"].includes(tutorial)) tutorial = after.progress.mode === "verification" ? "verify" : "switch";
-    if (action.type === "mode" && tutorial === "switch" && after.progress.mode === "verification") tutorial = "verify";
+  function closeWithMotion(layer, done) {
+    if (closingLayer) return;
+    if (!layer || reduced.matches || !layer.animate) {
+      done();
+      return;
+    }
+    closingLayer = true;
+    for (const child of layer.children) child.inert = true;
+    const opacity = getComputedStyle(layer).opacity;
+    layer.dataset.motionOut = "";
+    const fade = layer.animate({ opacity: [opacity, 0] }, { duration: 100, easing: "ease-out", fill: "forwards" });
+    const onMotion = event => { if (event.matches) fade.finish(); };
+    const finish = () => {
+      reduced.removeEventListener("change", onMotion);
+      closingLayer = false;
+      done();
+    };
+    reduced.addEventListener("change", onMotion);
+    void fade.finished.then(finish, finish);
+  }
+
+  function captureScene() {
+    return { menu: menuOpen, library: libraryNavigation(root.querySelector(".library-database")),
+      scroll: [...root.querySelectorAll("[data-scroll]")].map(node => [node.dataset.scroll, node.scrollTop]) };
+  }
+
+  function advanceAfterRender(screen) {
+    cancelAnimationFrame(tutorialFrame);
+    if (!screen || panel || busy || reviewGame || !tutorialActive(data, game?.state, tutorial) ||
+      (!tutorialReturning && !autoTutorialUnit(tutorial)) || !tutorialReady(tutorial)) return;
+    const unit = tutorial.unit;
+    const check = () => {
+      if (panel || busy || reviewGame || tutorial.unit !== unit || !screen.isConnected) return;
+      const moving = screen.querySelector(`.mode-transition, ${movingLibrary}`);
+      const settling = [...screen.querySelectorAll('[data-arrival="reader"] > *, [data-arrival="evidence"], .just-pinned')]
+        .some(node => node.getAnimations?.().some(animation => animation.playState === "running"));
+      if (moving || settling) tutorialFrame = requestAnimationFrame(check);
+      else if (moveTutorial(tutorial, 1)) {
+        tutorialReturning = false;
+        autosave();
+        paintCoach();
+      }
+    };
+    tutorialFrame = requestAnimationFrame(check);
+  }
+
+  function paintCoach() {
+    const state = (reviewGame ?? game)?.state;
+    const screen = root.firstElementChild;
+    if (panel || (busy && busy !== "database") || !tutorialActive(data, state, tutorial)) {
+      cancelAnimationFrame(tutorialFrame);
+      coach.update(screen, null);
+      return;
+    }
+    if (!reviewGame && !busy && recordTutorialScene(tutorial, state.progress, captureScene())) autosave();
+    coach.update(screen, {
+      copy: tutorialUnits[tutorial.unit].copy, index: tutorial.unit, total: tutorialUnits.length,
+      ready: tutorialReady(tutorial), review: Boolean(reviewGame), automatic: autoTutorialUnit(tutorial),
+      explanation: tutorial.unit === submissionTutorialUnit,
+      mode: state.progress.mode, phraseSelected: Boolean(state.progress.phraseId),
+      initial: currentCase(data, state).initialEvidenceIds[0], newEvidence: tutorial.newEvidence,
+      searching: busy === "database",
+      locked: Boolean(busy || tutorialReturning || screen.querySelector(movingLibrary)),
+    });
+    advanceAfterRender(screen);
+  }
+
+  function tutorialEvent(type) {
+    if (sceneToRestore || !tutorialActive(data, game?.state, tutorial)) return;
+    if (!reviewGame) {
+      const before = JSON.stringify(tutorial.observed);
+      observeTutorial(data, tutorial, game.state, game.state, { type });
+      const opened = (type === "library-open" && tutorial.unit === 3) ||
+        (type === "trace-open" && tutorial.unit === 8);
+      const captured = opened && recordTutorialScene(tutorial, game.state.progress, captureScene(), true);
+      if (captured || before !== JSON.stringify(tutorial.observed)) autosave();
+    }
+    paintCoach();
   }
 
   function findBoardChanges(before, after) {
@@ -165,18 +262,36 @@ function startApp(data) {
   }
 
   function dispatch(action, focus) {
+    if (reviewGame) {
+      if (reviewGame.dispatch(action)) {
+        menuOpen = false;
+        readerChanged = action.type === "open" || action.type === "search";
+      }
+      render(focus);
+      return;
+    }
     const before = game.state;
+    if (action.type === "mode" && action.mode === "search" &&
+      tutorialActive(data, before, tutorial) && tutorial.draft) {
+      action = { ...action, tutorialDraft: tutorial.draft };
+    }
     if (!game.dispatch(action)) {
       render(focus);
       return;
     }
     const after = game.state;
     menuOpen = false;
-    updateTutorial(action, before, after);
+    observeTutorial(data, tutorial, before, after, action);
     findBoardChanges(before, after);
+    readerChanged = action.type === "search" || (action.type === "open" &&
+      (before.progress.readerView !== after.progress.readerView ||
+        before.progress.selectedEvidenceId !== after.progress.selectedEvidenceId));
     if (action.type === "search") {
       clearToast();
-      if (after.owned.length > before.owned.length) {
+      newEvidence = new Set(after.owned.filter(id => !before.owned.includes(id)));
+      const coachedResults = tutorialActive(data, after, tutorial) &&
+        tutorial.newEvidence.some(id => newEvidence.has(id));
+      if (newEvidence.size && !coachedResults) {
         toast = after.progress.results.message;
         toastTimer = window.setTimeout(clearToast, 2000);
       }
@@ -242,14 +357,16 @@ function startApp(data) {
 
   function dismissVerificationResult() {
     if (busy) return;
-    if (game.state.phase === "check-passed") {
-      const dismiss = () => dispatch({ type: "dismiss-check-result" });
-      if (caseVerified(data, game.state)) dismiss();
-      else wait("screen", dismiss);
-    } else {
-      failedResult = false;
-      render("verify");
-    }
+    closeWithMotion(root.querySelector(".system-notice-compact[open]"), () => {
+      if (game.state.phase === "check-passed") {
+        const dismiss = () => dispatch({ type: "dismiss-check-result" });
+        if (caseVerified(data, game.state)) dismiss();
+        else wait("screen", dismiss);
+      } else {
+        failedResult = false;
+        render("verify");
+      }
+    });
   }
 
   function startRound() {
@@ -258,8 +375,10 @@ function startApp(data) {
   }
 
   function cancelRestart() {
-    panel = null;
-    render("start");
+    closeWithMotion(root.querySelector(".system-notice-modal[open]"), () => {
+      panel = null;
+      render("start");
+    });
   }
 
   const actions = {
@@ -271,12 +390,13 @@ function startApp(data) {
     },
     storyPaused: () => Boolean(busy || panel),
     act(action) {
-      if (!game || busy || (action.type === "verify" && !tutorialDone && tutorial === "verify")) return;
+      if (!game || busy || closingLayer || tutorialReturning) return;
+      if (action.type === "verify" && tutorialActive(data, game.state, tutorial)) return;
       if (action.type === "verify" && !canSubmitVerification(game.state)) return;
       const focus = action.type === "hint" ? "trace" : undefined;
       if (action.type === "story-next" || action.type === "story-choice") {
         dispatch(action, "story-next");
-      } else if (action.type === "open" || action.type === "search") {
+      } else if (action.type === "search") {
         const key = document.activeElement?.dataset.focus;
         wait("database", () => dispatch(action, key), key);
       } else if (action.type === "advance") {
@@ -301,6 +421,9 @@ function startApp(data) {
       else render("start");
     },
     home() {
+      cancelAnimationFrame(tutorialFrame);
+      reviewGame = parkedScene = sceneToRestore = null;
+      tutorialReturning = false;
       game = null;
       panel = null;
       clearToast();
@@ -310,20 +433,57 @@ function startApp(data) {
     toggleMenu() {
       if (busy) return;
       menuOpen = !menuOpen;
+      if (menuOpen) tutorialEvent("trace-open");
       render(menuOpen ? "trace-hint" : "trace");
     },
-    finishTutorial() {
-      if (busy || !game) return;
-      if (tutorial === "verify" && currentCase(data, game.state)?.tutorial?.helpers) {
-        tutorial = "helpers";
-        autosave();
-        render("tutorial-confirm");
+    navigateTutorial(direction) {
+      if (panel || busy || tutorialReturning || root.querySelector(movingLibrary) ||
+        !tutorialActive(data, game?.state, tutorial)) return;
+      if (direction === -1 || tutorial.unit !== lastTutorialUnit) {
+        if (direction === 1 && autoTutorialUnit(tutorial)) return;
+        if (direction === 1 && !reviewGame && tutorial.unit === submissionTutorialUnit) {
+          tutorialReturning = true;
+          if (game.state.progress.mode === "verification") dispatch({ type: "mode", mode: "search" }, "search");
+          else paintCoach();
+          return;
+        }
+        if (!moveTutorial(tutorial, direction)) return;
+        if (tutorial.unit < tutorial.furthest) {
+          if (!reviewGame) parkedScene = captureScene();
+          sceneToRestore = tutorialReviewScene(data, game.state, tutorial);
+          menuOpen = sceneToRestore.menu;
+          reviewGame = createGame(data, sceneToRestore.state, { review: true });
+          render();
+        } else if (reviewGame) {
+          sceneToRestore = parkedScene;
+          menuOpen = parkedScene.menu;
+          reviewGame = parkedScene = null;
+          render();
+        } else {
+          menuOpen = false;
+          autosave();
+          render();
+        }
         return;
       }
+      if (!tutorialReady(tutorial)) return;
+      if (game.state.progress.mode === "verification") {
+        game.dispatch({ type: "mode", mode: "search", tutorialDraft: tutorial.draft });
+        tutorial.draft = null;
+      }
+      menuOpen = false;
+      tutorial.done = true;
       tutorialDone = true;
       safeStorage.set(tutorialKey, "done");
       autosave();
-      render("verification");
+      render("search");
+    },
+    tutorialEvent,
+    readLibrary(kind, id) {
+      if (!game || busy || panel || closingLayer) return null;
+      if (reviewGame) return reviewGame.state.library;
+      if (game.dispatch({ type: "library-read", kind, id })) autosave();
+      return game.state.library;
     },
     openPanel(kind) {
       if (busy) return;
@@ -332,43 +492,52 @@ function startApp(data) {
       render(kind === "settings" ? "setting-sound" : kind === "save" ? "save-1" : null);
     },
     closePanel() {
-      const from = panel?.kind;
-      panel = null;
-      render(game?.state.phase === "case-story" ? "story-" + from : game ? "trace" : "settings");
+      closeWithMotion(root.querySelector("dialog[open]"), () => {
+        const from = panel?.kind;
+        panel = null;
+        const phase = game?.state.phase;
+        render(phase === "case-story" ? "story-" + from : phase === "case-complete" ? "mission-settings" : game ? "trace" : "settings");
+      });
     },
     skipStory() {
       if (busy || panel?.kind !== "skip") return;
-      panel = null;
-      dispatch({ type: "story-skip" }, "story-next");
+      closeWithMotion(root.querySelector(".system-notice-modal[open]"), () => {
+        panel = null;
+        dispatch({ type: "story-skip" }, "story-next");
+      });
     },
     settingsTab(tab) {
       panel.tab = tab;
       render("setting-" + tab);
     },
     confirmExit() {
-      if (busy || !game || panel?.kind !== "settings" || panel.tab !== "exit") return;
+      if (busy || closingLayer || !game || panel?.kind !== "settings" || panel.tab !== "exit") return;
       if (!saveProgress("auto")) {
         panel.exitError = true;
         render("exit-confirm");
         return;
       }
-      busy = "exit";
-      panel = null;
-      menuOpen = false;
-      clearToast();
-      bgm?.pause();
-      const screen = root.firstElementChild;
-      screen.inert = true;
-      root.querySelector(".system-dialog[open]")?.remove();
-      stopCinematic(screen);
-      screen.getAnimations?.({ subtree: true }).forEach(animation => animation.pause());
-      const returnHome = () => {
-        busy = null;
-        actions.home();
-      };
-      if (reduced.matches || !screen.animate) returnHome();
-      else void screen.animate({ opacity: [1, 0] }, { duration: 260, easing: "ease-out", fill: "forwards" })
-        .finished.then(returnHome, returnHome);
+      closeWithMotion(root.querySelector(".system-dialog[open]"), () => {
+        busy = "exit";
+        panel = null;
+        menuOpen = false;
+        clearToast();
+        bgm?.pause();
+        const screen = root.firstElementChild;
+        screen.inert = true;
+        root.querySelector(".system-dialog[open]")?.remove();
+        stopCinematic(screen);
+        stopTerminalMotion(screen);
+        stopMissionComplete(screen);
+        screen.getAnimations?.({ subtree: true }).forEach(animation => animation.pause());
+        const returnHome = () => {
+          busy = null;
+          actions.home();
+        };
+        if (reduced.matches || !screen.animate) returnHome();
+        else void screen.animate({ opacity: [1, 0] }, { duration: 260, easing: "ease-out", fill: "forwards" })
+          .finished.then(returnHome, returnHome);
+      });
     },
     preference(key, value, refresh = false) {
       preferences[key] = value;
@@ -377,9 +546,11 @@ function startApp(data) {
       if (refresh) render("size-" + value);
     },
     dismissNotice() {
-      const focus = panel.noticeFocus;
-      panel.notice = null;
-      render(focus);
+      closeWithMotion(root.querySelector(".message-shade"), () => {
+        const focus = panel.noticeFocus;
+        panel.notice = null;
+        render(focus);
+      });
     },
     saveSlot(id, confirmed = false) {
       if (busy || !game || !(panel?.kind === "save" || (panel?.kind === "settings" && panel.tab === "saves")) ||
@@ -411,12 +582,21 @@ function startApp(data) {
   };
 
   function render(focusOverride) {
-    const state = game?.state;
+    const state = (reviewGame ?? game)?.state;
     const phase = state?.phase ?? "menu";
     const focusKey = focusOverride ?? document.activeElement?.dataset.focus;
+    const previousDialog = root.querySelector("dialog[open]")?.dataset.dialogKind;
+    const loader = root.querySelector(".loading-global:not([data-motion-out])");
+    const mountDialog = (dialog, kind) => {
+      dialog.dataset.dialogKind = kind;
+      if (previousDialog !== kind) dialog.dataset.motionIn = "";
+      root.append(dialog);
+      dialog.showModal();
+    };
     const previousBoard = root.querySelector(".board-scroll");
     if (previousBoard && game === lastGame) boardScroll = [previousBoard.scrollLeft, previousBoard.scrollTop];
-    const scrollOffsets = verificationScroll ?? new Map([...root.querySelectorAll("[data-scroll]")]
+    const scrollOffsets = sceneToRestore ? new Map(sceneToRestore.scroll) :
+      verificationScroll ?? new Map([...root.querySelectorAll("[data-scroll]")]
       .map(node => [node.dataset.scroll, node.scrollTop]));
     verificationScroll = busy === "result" ? scrollOffsets : null;
     unobserve();
@@ -424,7 +604,7 @@ function startApp(data) {
     const shell = !state && panel?.kind === "settings";
     let screen;
     if (!state) {
-      home ??= homeMenu(actions, !reduced.matches);
+      home ??= homeMenu(actions, reduced);
       home.resume.disabled = !saves.read("auto");
       screen = home.view;
     }
@@ -435,15 +615,15 @@ function startApp(data) {
     else if (phase === "case-complete") {
       const sameGame = game === lastGame;
       screen = sameGame && lastPhase === phase ? root.firstElementChild :
-        caseComplete(data, currentChapter(data, state), actions,
-          sameGame && lastPhase === "case-story" ? root.firstElementChild : null, reduced.matches);
+        caseComplete(data, currentChapter(data, state), state, actions,
+          sameGame && lastPhase === "case-story" ? root.firstElementChild : null, reduced);
     }
     else if (["investigation", "check-passed", "case-closure"].includes(phase)) screen = terminal(data, state, {
       ...actions, menuOpen, loading: busy === "database", verifying: busy === "result", failedResult, toast,
-      tutorial: tutorialDone ? null : tutorial, tutorialCopy: currentCase(data, state)?.tutorial,
-      newNodes, newEdges, motion: reduced,
+      tutorialActive: tutorialActive(data, state, tutorial),
+      newNodes, newEdges, newEvidence, readerChanged, motion: reduced,
       readingSize: preferences.size,
-    }, phase === "investigation" && lastPhase === phase && game === lastGame &&
+    }, ["investigation", "case-closure"].includes(phase) && lastPhase === phase && game === lastGame &&
       root.firstElementChild?.dataset.view !== "passed" ? root.firstElementChild : null);
     else if (["stage-end", "complete"].includes(phase)) screen = ending(data, state, actions.home);
     else screen = story(data, state, actions.act);
@@ -451,9 +631,17 @@ function startApp(data) {
       while (screen.nextElementSibling) screen.nextElementSibling.remove();
     } else {
       if (state) home?.finishBoot();
+      const outgoing = root.firstElementChild;
+      stopCinematic(outgoing);
+      stopTerminalMotion(outgoing);
+      stopMissionComplete(outgoing);
       root.replaceChildren(screen);
     }
     screen.inert = busy === "screen" || busy === "result" || busy === "closure" || busy === "exit";
+    if (sceneToRestore) {
+      restoreLibraryNavigation(screen.querySelector(".library-database"), sceneToRestore.library);
+      sceneToRestore = null;
+    }
 
     let scope = root;
     if (!busy && (failedResult || phase === "check-passed")) {
@@ -462,28 +650,38 @@ function startApp(data) {
         title: "核验结果", text: passed ? "核验通过！" : "核验未通过",
         tone: passed ? "success" : "error", close: dismissVerificationResult, modal: true, compact: true,
       });
-      root.append(scope);
-      scope.showModal();
+      mountDialog(scope, "verification-result");
       scope.querySelector("[data-focus='notice-action']").focus();
     } else if (phase === "case-story" && ["record", "skip"].includes(panel?.kind)) {
       scope = panel.kind === "record" ? storyRecord(data, state, actions.closePanel) : noticeWindow({
         title: "跳过剧情", text: "确定跳过当前剧情段吗？", tone: "confirm", confirm: actions.skipStory,
         close: actions.closePanel, modal: true,
       });
-      root.append(scope);
-      scope.showModal();
+      mountDialog(scope, panel.kind);
       scope.querySelector("[data-focus='story-record-content'], [data-focus='notice-action']")?.focus();
     } else if (panel?.kind === "restart" || shell || (state && panel)) {
       scope = panel.kind === "restart" ? restartDialog(startRound, cancelRestart) :
         shell ? settingsAtHome(data, saves, panel, preferences, actions) :
         terminalPanel(data, saves, panel, preferences, actions);
-      root.append(scope);
-      scope.showModal();
+      mountDialog(scope, panel.kind);
     }
     if (busy === "screen") {
-      root.append(loadingScreen());
+      root.append(loader ?? loadingScreen());
     } else if (busy === "result") {
       root.append(el("p", { class: "visually-hidden verification-status", role: "status" }, "核验中"));
+    } else if (loader && !reduced.matches && loader.animate) {
+      loader.dataset.motionOut = "";
+      loader.setAttribute("aria-hidden", "true");
+      loader.removeAttribute("role");
+      root.append(loader);
+      const fade = loader.animate({ opacity: [1, 0] }, { duration: 140, easing: "ease-out", fill: "both" });
+      const onMotion = event => { if (event.matches) fade.finish(); };
+      const remove = () => {
+        reduced.removeEventListener("change", onMotion);
+        loader.remove();
+      };
+      reduced.addEventListener("change", onMotion);
+      void fade.finished.then(remove, remove);
     }
     if (warning) root.append(el("p", { class: "notice feedback-line feedback-negative", role: "status" },
       statusMark("error"), warning));
@@ -501,18 +699,23 @@ function startApp(data) {
     }
     lastPhase = phase;
     lastGame = game;
+    home?.setVisible(!state && !panel && !busy);
     unobserve = observeBoard(root);
+    paintCoach();
     newEdges = new Set();
     newNodes = new Set();
+    newEvidence = new Set();
+    readerChanged = false;
   }
 
   document.addEventListener("click", event => {
-    if (menuOpen && !event.target.closest(".trace-anchor")) {
+    if (menuOpen && !event.target.closest(".trace-anchor, .tutorial-nav")) {
       menuOpen = false;
       root.querySelector(".trace-menu")?.remove();
       const toggle = root.querySelector(".trace-toggle");
       toggle?.setAttribute("aria-expanded", "false");
       toggle?.removeAttribute("aria-controls");
+      paintCoach();
     }
   });
   document.addEventListener("keydown", event => {

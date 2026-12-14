@@ -52,6 +52,8 @@
   & .source-link:hover { color: var(--ui-ink); text-decoration-thickness: 2px; }
 
   & .report-figure { min-width: 0; margin: 18px 0 0; }
+  & .report-figure-image-link { display: block; margin-inline: auto; width: fit-content; max-width: 100%; }
+  & .report-figure-image-link:focus-visible { outline: 2px solid var(--ui-steel); outline-offset: 2px; }
   & .report-figure img { display: block; width: auto; max-width: 100%; max-height: min(420px, 54dvh); height: auto; margin-inline: auto; object-fit: contain; border: 1px solid var(--ui-card-line); }
   & .report-figure figcaption { margin-top: 5px; padding-top: 4px; border-top: 1px solid var(--ui-card-line); color: var(--ui-subtle); font-size: 13px; line-height: 1.5; overflow-wrap: anywhere; }
 
@@ -62,7 +64,7 @@
     border-block-end: 1px solid var(--ui-steel-light);
   }
   & [data-template="T01"] .paper-title { font-size: clamp(24px, 6.2cqi, 38px); line-height: 1.23; }
-  & [data-template="T01"] .article-content > .copy { font-size: 17px; }
+  & [data-template="T01"] :is(.article-content, .document-media-grid) > .copy { font-size: 17px; }
 
   @container (min-width: 690px) {
     & [data-template="T01"] .article-content:has(> .archive-note) {
@@ -141,6 +143,41 @@
   & .figure-credit { display: block; }
   & .machine-revision { color: var(--ui-success); font-weight: 700; }
   & .paper-strip > .machine-revision { margin-inline-start: auto; padding: 5px 0; font-size: 13px; }
+}
+
+/* Evidence and knowledge use the width inside the paper, after the index and padding. */
+.document-media-container { container: document-media / inline-size; }
+.document-media-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 14px;
+}
+.document-media-grid > * { min-inline-size: 0; }
+.report-reader .document-media-grid > figure { margin: 0; }
+.document-media-grid figcaption > span { min-inline-size: 0; max-inline-size: 100%; overflow-wrap: anywhere; }
+.document-media-grid figcaption .source-link { white-space: normal; overflow-wrap: anywhere; }
+.document-media-grid:has(> figure) > :is(.copy, .knowledge-copy) { max-inline-size: none; }
+.report-reader .document-media-grid[data-media-layout="full-width-image"] :is(.report-figure, .library-figure) img {
+  width: auto;
+  max-width: 100%;
+  max-height: none;
+  height: auto;
+}
+@container document-media (min-width: 500px) {
+  .document-media-grid[data-media-layout="side-by-side"]:has(> figure) {
+    grid-template-columns: minmax(285px, 1.55fr) minmax(0, 1fr);
+    gap: 18px;
+  }
+}
+@media (orientation: landscape) and (pointer: coarse) and (max-height: 600px) {
+  .document-media-grid[data-media-layout="side-by-side"]:has(> figure) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+  .report-reader [data-template="T02"] .document-media-grid .report-figure img {
+    max-height: min(220px, 44cqh);
+  }
 }
 
 .terminal .reading.report-reader { background: var(--ui-fog); }

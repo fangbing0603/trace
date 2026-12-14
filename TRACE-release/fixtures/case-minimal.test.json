@@ -1,0 +1,371 @@
+{
+  "schemaVersion": 1,
+  "contentVersion": "fictional-fixture-1",
+  "environment": "test",
+  "title": "【虚构测试数据】纸雾站排班记录",
+  "chapters": [
+    {
+      "id": "TEST-CH-A",
+      "title": "【虚构】A 案 · 空白班次",
+      "kind": "case",
+      "status": "playable",
+      "caseId": "TEST-CASE-A"
+    },
+    {
+      "id": "TEST-CH-B",
+      "title": "【虚构】B 案 · 调阅旧日志",
+      "kind": "case",
+      "status": "playable",
+      "caseId": "TEST-CASE-B"
+    },
+    {
+      "id": "TEST-CH-PENDING",
+      "title": "【虚构】后续测试章节（预留）",
+      "kind": "case",
+      "status": "reserved"
+    }
+  ],
+  "sources": [
+    {
+      "id": "TEST-SRC",
+      "title": "【虚构来源】纸雾站联调素材",
+      "publisher": "虚构机构 · 纸雾站",
+      "kind": "fictional_test",
+      "verification": "test_only"
+    }
+  ],
+  "evidence": [
+    {
+      "id": "TEST-E-NOTICE",
+      "caseId": "TEST-CASE-A",
+      "title": "【虚构】初始便笺",
+      "type": "虚构测试记录",
+      "body": "请查钟表记录。若日志已收录，可再查检修清单。",
+      "origin": "fictional_test",
+      "sourceIds": [
+        "TEST-SRC"
+      ],
+      "phrases": [
+        {
+          "id": "TEST-P-CLOCK",
+          "text": "钟表记录"
+        },
+        {
+          "id": "TEST-P-CHECKLIST",
+          "text": "检修清单"
+        }
+      ]
+    },
+    {
+      "id": "TEST-E-LOG",
+      "caseId": "TEST-CASE-A",
+      "title": "【虚构】钟表日志",
+      "type": "虚构测试记录",
+      "body": "日志箱显示由值守员登记改班。交接签收见值守回执。",
+      "origin": "fictional_test",
+      "sourceIds": [
+        "TEST-SRC"
+      ],
+      "phrases": [
+        {
+          "id": "TEST-P-RECEIPT",
+          "text": "值守回执"
+        }
+      ],
+      "carryForward": true,
+      "core": true
+    },
+    {
+      "id": "TEST-E-RECEIPT",
+      "caseId": "TEST-CASE-A",
+      "title": "【虚构】值守回执",
+      "type": "虚构测试记录",
+      "body": "值守员确认已将改班记录交给接班员。",
+      "origin": "fictional_test",
+      "sourceIds": [
+        "TEST-SRC"
+      ],
+      "phrases": [],
+      "core": true
+    },
+    {
+      "id": "TEST-E-FOLLOWUP",
+      "caseId": "TEST-CASE-B",
+      "title": "【虚构】调阅通知",
+      "type": "虚构测试记录",
+      "body": "请比较这份机器报告与前案留存的钟表日志。",
+      "origin": "fictional_test",
+      "sourceIds": [
+        "TEST-SRC"
+      ],
+      "phrases": []
+    }
+  ],
+  "cases": [
+    {
+      "id": "TEST-CASE-A",
+      "title": "【虚构】空白班次",
+      "briefing": "虚构测试，核对改班由谁登记、是否完成交接。",
+      "initialEvidenceIds": [
+        "TEST-E-NOTICE"
+      ],
+      "importedEvidenceIds": [],
+      "searchRules": [
+        {
+          "id": "TEST-S-CLOCK",
+          "sourceEvidenceId": "TEST-E-NOTICE",
+          "phraseIds": [
+            "TEST-P-CLOCK"
+          ],
+          "match": "single",
+          "resultEvidenceIds": [
+            "TEST-E-LOG"
+          ],
+          "kind": "core"
+        },
+        {
+          "id": "TEST-S-LIST",
+          "sourceEvidenceId": "TEST-E-NOTICE",
+          "phraseIds": [
+            "TEST-P-CHECKLIST"
+          ],
+          "match": "single",
+          "when": {
+            "allOf": [
+              "TEST-E-LOG"
+            ]
+          },
+          "resultEvidenceIds": [
+            "TEST-E-RECEIPT"
+          ],
+          "kind": "core"
+        },
+        {
+          "id": "TEST-S-RECEIPT",
+          "sourceEvidenceId": "TEST-E-LOG",
+          "phraseIds": [
+            "TEST-P-RECEIPT"
+          ],
+          "match": "single",
+          "resultEvidenceIds": [
+            "TEST-E-RECEIPT"
+          ],
+          "kind": "core"
+        }
+      ],
+      "graph": {
+        "nodes": [
+          {
+            "id": "TEST-NODE-SCHEDULE",
+            "label": "发现改班记录"
+          },
+          {
+            "id": "TEST-NODE-RECEIPT",
+            "label": "交接已签收",
+            "revealWhen": {
+              "allOf": [
+                "TEST-E-RECEIPT"
+              ]
+            },
+            "placeholder": "交接结果待核验"
+          }
+        ],
+        "edges": [
+          {
+            "id": "TEST-EDGE-HANDOFF",
+            "from": "TEST-NODE-SCHEDULE",
+            "to": "TEST-NODE-RECEIPT",
+            "label": "登记后交接",
+            "revealWhen": {
+              "allOf": [
+                "TEST-E-LOG",
+                "TEST-E-RECEIPT"
+              ]
+            }
+          }
+        ]
+      },
+      "report": {
+        "segments": [
+          {
+            "id": "TEST-SEG-A0",
+            "text": "纸雾站存在一条改班记录。",
+            "selectable": true
+          },
+          {
+            "id": "TEST-SEG-A1",
+            "text": "改班由自动计时器登记。",
+            "selectable": true
+          },
+          {
+            "id": "TEST-SEG-A2",
+            "text": "这条记录未交给接班员。",
+            "selectable": true
+          }
+        ],
+        "checks": [
+          {
+            "id": "TEST-CHECK-A1",
+            "segmentId": "TEST-SEG-A1",
+            "acceptedSets": [
+              [
+                "TEST-E-LOG"
+              ]
+            ],
+            "replacementText": "改班由值守员登记。"
+          },
+          {
+            "id": "TEST-CHECK-A2",
+            "segmentId": "TEST-SEG-A2",
+            "acceptedSets": [
+              [
+                "TEST-E-LOG",
+                "TEST-E-RECEIPT"
+              ]
+            ],
+            "replacementText": "值守员登记改班后，接班员已签收。",
+            "feedback": {
+              "insufficient": "请分别核对登记与接班两段记录。"
+            }
+          }
+        ],
+        "requiredCheckIds": [
+          "TEST-CHECK-A1",
+          "TEST-CHECK-A2"
+        ]
+      },
+      "trace": {
+        "dialogues": [
+          {
+            "id": "TEST-D-A-OPEN",
+            "event": "case_entered",
+            "lines": [
+              {
+                "id": "TEST-L-A-OPEN",
+                "speaker": "TRACE",
+                "text": "这是虚构测试案件。先读初始便笺。"
+              }
+            ]
+          },
+          {
+            "id": "TEST-D-A-LOG",
+            "event": "evidence_acquired",
+            "evidenceId": "TEST-E-LOG",
+            "lines": [
+              {
+                "id": "TEST-L-A-LOG",
+                "speaker": "TRACE",
+                "text": "日志已经收录，可以追查交接。"
+              }
+            ]
+          }
+        ],
+        "hintTracks": [
+          {
+            "id": "TEST-H-A-START",
+            "until": {
+              "allOf": [
+                "TEST-E-LOG"
+              ]
+            },
+            "lines": [
+              {
+                "id": "TEST-L-A-H1",
+                "speaker": "TRACE",
+                "text": "先核实登记人。"
+              },
+              {
+                "id": "TEST-L-A-H2",
+                "speaker": "TRACE",
+                "text": "打开初始便笺，检索「钟表记录」。"
+              }
+            ]
+          },
+          {
+            "id": "TEST-H-A-NEXT",
+            "when": {
+              "allOf": [
+                "TEST-E-LOG"
+              ]
+            },
+            "until": {
+              "allOf": [
+                "TEST-E-RECEIPT"
+              ]
+            },
+            "lines": [
+              {
+                "id": "TEST-L-A-H3",
+                "speaker": "TRACE",
+                "text": "试着从日志追查签收记录。"
+              }
+            ]
+          }
+        ],
+        "summary": [
+          {
+            "id": "TEST-L-A-SUM1",
+            "speaker": "TRACE",
+            "text": "虚构测试总结：登记与签收是两个环节，需要不同证据。"
+          },
+          {
+            "id": "TEST-L-A-SUM2",
+            "speaker": "TRACE",
+            "text": "下一案将调阅已保留的钟表日志。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "TEST-CASE-B",
+      "title": "【虚构】调阅旧日志",
+      "briefing": "虚构测试，使用前一案保留的证物修订调阅说明。",
+      "initialEvidenceIds": [
+        "TEST-E-FOLLOWUP"
+      ],
+      "importedEvidenceIds": [
+        "TEST-E-LOG"
+      ],
+      "searchRules": [],
+      "graph": {
+        "nodes": [],
+        "edges": []
+      },
+      "report": {
+        "segments": [
+          {
+            "id": "TEST-SEG-B1",
+            "text": "旧日志没有记录登记人。",
+            "selectable": true
+          }
+        ],
+        "checks": [
+          {
+            "id": "TEST-CHECK-B1",
+            "segmentId": "TEST-SEG-B1",
+            "acceptedSets": [
+              [
+                "TEST-E-LOG"
+              ]
+            ],
+            "replacementText": "旧日志记录了登记人：值守员。"
+          }
+        ],
+        "requiredCheckIds": [
+          "TEST-CHECK-B1"
+        ]
+      },
+      "trace": {
+        "dialogues": [],
+        "hintTracks": [],
+        "summary": [
+          {
+            "id": "TEST-L-B-SUM",
+            "speaker": "TRACE",
+            "text": "虚构测试总结：保留的证物可以在获授权的案件中复用。"
+          }
+        ]
+      }
+    }
+  ]
+}

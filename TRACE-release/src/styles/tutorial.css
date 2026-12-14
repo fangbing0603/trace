@@ -1,0 +1,60 @@
+.tutorial-guide {
+  position: absolute;
+  z-index: 10;
+  width: min(310px, calc(100vw - 24px));
+  padding: 8px 11px;
+  box-shadow: var(--ui-window-drop);
+  font: 500 15px/1.5 var(--ui-reading);
+  overflow-wrap: anywhere;
+  pointer-events: none;
+}
+.tutorial-guide[data-positioning] { visibility: hidden; }
+.tutorial-meta, .tutorial-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.tutorial-meta { min-height: 1.4em; margin-bottom: 4px; font: 600 12px/1.4 var(--ui-reading); }
+.tutorial-count { font-variant-numeric: tabular-nums; letter-spacing: .07em; }
+.tutorial-status { color: var(--ui-ink); opacity: .78; }
+.tutorial-copy { margin: 0; text-wrap: pretty; }
+.tutorial-copy:focus { outline: none; }
+.tutorial-nav { margin-top: 7px; }
+.tutorial-nav button {
+  min-height: 34px;
+  padding-inline: 10px;
+  pointer-events: auto;
+}
+.tutorial-nav button[hidden] { display: none; }
+.tutorial-nav button:disabled { opacity: .55; pointer-events: none; }
+.tutorial-guide[data-side]::after {
+  content: "";
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  rotate: 45deg;
+  border: 0 solid var(--ui-steel-light);
+  background: var(--ui-fog-bright);
+}
+.tutorial-guide[data-side="bottom"]::after {
+  top: -6px; left: calc(var(--coach-arrow) - 5px); border-width: 1px 0 0 1px;
+}
+.tutorial-guide[data-side="top"]::after {
+  bottom: -6px; left: calc(var(--coach-arrow) - 5px); border-width: 0 1px 1px 0;
+}
+.tutorial-guide[data-side="right"]::after {
+  left: -6px; top: calc(var(--coach-arrow) - 5px); border-width: 0 0 1px 1px;
+}
+.tutorial-guide[data-side="left"]::after {
+  right: -6px; top: calc(var(--coach-arrow) - 5px); border-width: 1px 1px 0 0;
+}
+.terminal [data-coach-anchor] { outline: 2px solid var(--ui-amber-deep); outline-offset: -2px; }
+@media (prefers-reduced-motion: no-preference) {
+  .tutorial-guide:not([data-positioning]) { animation: tutorial-in 120ms ease-out both; }
+}
+@keyframes tutorial-in { from { opacity: .32; } }
+@media (orientation: landscape) and (pointer: coarse) and (max-height: 600px) {
+  .tutorial-guide { width: min(280px, 44vw); padding: 6px 9px; font-size: 14px; }
+  .tutorial-nav button { min-height: 44px; min-width: 64px; }
+}

@@ -45,6 +45,7 @@
 
   .terminal[data-view] {
     --gutter: 8px;
+    --ui-tab-size: 18px;
     width: 100%;
     min-width: 0;
     height: var(--landscape-height);
@@ -57,7 +58,7 @@
   .terminal[data-view] :is(.trace-anchor, .trace-message, .trace-tab) { margin-block: 3px; }
   .terminal[data-view] .trace-toggle img { width: 27px; }
   .terminal[data-view] .trace-message { font-size: 13px; }
-  .terminal[data-view] .trace-tab { width: 67px; font-size: 18px; }
+  .terminal[data-view] .trace-tab { width: 67px; font-size: 18px; white-space: nowrap; }
   .terminal[data-view] .case-side { gap: 7px; }
   .terminal[data-view] .database { grid-template: 3px 36px minmax(0, 1fr) / clamp(76px, 13vw, 112px) minmax(0, 1fr); }
   .terminal[data-view] :is(.report, .board) > .panel-title,
@@ -77,8 +78,6 @@
   .terminal[data-view] .paper-header { padding-block-end: 5px; margin-block-end: 7px; }
   .terminal[data-view] .paper-header .paper-title { font-size: 18px; }
   .terminal[data-view] .archive-note { margin-block-start: 8px; }
-  .terminal[data-view] .tutorial { font-size: 12px; padding: 6px 8px; }
-  .terminal .database-page > .tutorial[data-step="open"] { inset-block-start: auto; bottom: 6px; }
 
   .terminal[data-view="verification"] .proof { --proof-inset: 8px; padding-block-end: 5px; }
   .terminal[data-view="verification"] .proof-heading { padding-block-start: 3px; gap: 0 6px; }

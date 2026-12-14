@@ -21,7 +21,20 @@ function project([[x0, y0], [x1, y1], [x2, y2], [x3, y3]], [width, height]) {
   ].join(",")})`;
 }
 
-export function homeMenu(actions, animate) {
+function emblemGlow(id, className) {
+  const namespace = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(namespace, "svg");
+  svg.setAttribute("viewBox", "0 0 776 242");
+  svg.setAttribute("class", "home-emblem-glow " + className);
+  svg.setAttribute("aria-hidden", "true");
+  const path = document.createElementNS(namespace, "use");
+  path.setAttribute("href", "./assets/home-logo.svg#" + id);
+  path.setAttribute("fill", "#e0f2fa");
+  svg.append(path);
+  return svg;
+}
+
+export function homeMenu(actions, motion) {
   const background = el("img", {
     class: "home-background", src: "./assets/home-background.png",
     width: artSize[0], height: artSize[1], alt: "", fetchpriority: "high", draggable: "false",
@@ -31,13 +44,18 @@ export function homeMenu(actions, animate) {
     button("开始游戏", actions.start, { "data-focus": "start" }),
     button("设置", () => actions.openPanel("settings"), { "data-focus": "settings" }),
     resume);
+  const scan = el("span", { class: "home-flicker" });
   const coordinates = el("div", { class: "home-coordinates" },
-    el("div", { class: "home-glass", "aria-hidden": "true" }, el("span", { class: "home-flicker" })),
+    el("div", { class: "home-screen-ground", "aria-hidden": "true" }),
+    el("div", { class: "home-glass", "aria-hidden": "true" }, scan),
     el("div", { class: "home-corners", "aria-hidden": "true" },
       ...Array.from({ length: 4 }, () => el("span"))),
     el("div", { class: "home-screen" },
       el("h1", { class: "home-logo" },
-        el("img", { src: "./assets/home-logo.svg", alt: "TRACE：未完成的共识", width: 776, height: 242 })),
+        el("img", { src: "./assets/home-logo.svg", alt: "TRACE：未完成的共识", width: 776, height: 242 }),
+        emblemGlow("stepped-ring", "home-ring-glow"),
+        el("span", { class: "home-signal-glow", "aria-hidden": "true" },
+          emblemGlow("letter-e-and-signal", "home-wave-glow"))),
       navigation),
     el("div", { class: "home-blackout", "aria-hidden": "true" }));
   coordinates.style.setProperty("--home-glass", `polygon(${glass.map(([x, y]) => `${x}px ${y}px`).join(",")})`);
@@ -52,9 +70,33 @@ export function homeMenu(actions, animate) {
     coordinates.setAttribute("data-positioned", "");
   });
   size.observe(frame);
-  if (animate) view.setAttribute("data-boot", "");
+  if (!motion.matches) view.setAttribute("data-boot", "");
   const finishBoot = () => view.removeAttribute("data-boot");
   navigation.addEventListener("animationend", finishBoot);
+  navigation.addEventListener("animationcancel", finishBoot);
   navigation.addEventListener("focusin", finishBoot, { once: true });
-  return { view, resume, finishBoot };
+  let visible = false;
+  let scanTimer;
+  function queueScan() {
+    scanTimer = setTimeout(() => {
+      scan.setAttribute("data-sweeping", "");
+      queueScan();
+    }, 4000 + Math.random() * 4000);
+  }
+  scan.addEventListener("animationend", () => scan.removeAttribute("data-sweeping"));
+  function syncAmbient() {
+    const running = visible && !document.hidden && !motion.matches;
+    if (running === view.hasAttribute("data-ambient")) return;
+    view.toggleAttribute("data-ambient", running);
+    clearTimeout(scanTimer);
+    scan.removeAttribute("data-sweeping");
+    if (running) queueScan();
+  }
+  document.addEventListener("visibilitychange", syncAmbient);
+  motion.addEventListener("change", syncAmbient);
+  function setVisible(value) {
+    visible = value;
+    syncAmbient();
+  }
+  return { view, resume, finishBoot, setVisible };
 }
